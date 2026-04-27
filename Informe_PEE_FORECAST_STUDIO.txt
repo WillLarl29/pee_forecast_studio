@@ -1,0 +1,1939 @@
+═════════════════════════════════════════════════════════════════════════════════
+  INFORME TÉCNICO COMPLETO: PEE FORECAST STUDIO v1.0.0
+  Motor Predictivo de Matriculados por Convocatoria
+═════════════════════════════════════════════════════════════════════════════════
+
+FECHA: Abril 2026
+TIPO DE DOCUMENTO: Especificación técnica detallada y arquitectura
+AUDIENCIA: Desarrolladores, Analistas, Mantenedores
+
+
+═════════════════════════════════════════════════════════════════════════════════
+I. DESCRIPCIÓN GENERAL DEL PROYECTO
+═════════════════════════════════════════════════════════════════════════════════
+
+PEE FORECAST STUDIO es una aplicación de escritorio desarrollada en Python que
+automatiza completamente el proceso de predicción de matriculados para programas
+de educación de postgrado (CU = Cursos y C5 = Diplomas) del programa PEE
+(Programa de Educación Ejecutiva).
+
+PROPÓSITO PRINCIPAL:
+- Cargar datos históricos de matriculados desde Excel
+- Validar y limpiar los datos (consolidación de nombres variantes)
+- Preparar features para modelado
+- Entrenar 5 modelos de Machine Learning (CV + expanding window)
+- Generar predicciones para futuras convocatorias
+- Exportar resultados con métricas, sustento y recomendaciones en Excel formateado
+
+USUARIOS FINALES:
+- Analistas de datos del PEE
+- Gestores de programas académicos
+- Directores de planificación educativa
+
+PLATAFORMA:
+- Sistema Operativo: Windows 10/11 (ejecutable .exe vía PyInstaller)
+- Python: 3.10+
+- Distribución: Código fuente + ejecutable compilado
+
+
+═════════════════════════════════════════════════════════════════════════════════
+II. ARQUITECTURA GENERAL DEL SISTEMA
+═════════════════════════════════════════════════════════════════════════════════
+
+El proyecto sigue el patrón ARQUITECTURA EN CAPAS, con una clara separación
+entre lógica de negocio (CORE) e interfaz de usuario (UI).
+
+                    ┌─────────────────────────────────────┐
+                    │      CAPA DE PRESENTACIÓN (UI)       │
+                    │   Pantallas Tkinter + ttkbootstrap   │
+                    │  9 pantallas navegables (wizard-like)│
+                    └──────────────┬──────────────────────┘
+                                   │
+                    ┌──────────────▼──────────────────────┐
+                    │    CAPA DE ORQUESTACIÓN (APP)        │
+                    │  - AppController (orquestador)      │
+                    │  - AppState (estado global único)   │
+                    │  - Config (constantes centralizadas)│
+                    └──────────────┬──────────────────────┘
+                                   │
+                    ┌──────────────▼──────────────────────┐
+                    │   CAPA DE LÓGICA (CORE)              │
+                    │ - Loader (carga de archivos)        │
+                    │ - Validator (validaciones)          │
+                    │ - Cleaner (limpieza de datos)       │
+                    │ - Features (feature engineering)    │
+                    │ - Models (ML training)              │
+                    │ - Predictor (pipeline ML)           │
+                    │ - Exporter (generación de Excel)    │
+                    └──────────────┬──────────────────────┘
+                                   │
+                    ┌──────────────▼──────────────────────┐
+                    │    DATOS Y PERSISTENCIA              │
+                    │  - Excel de entrada (.xlsx)         │
+                    │  - Cache (pkl binario)              │
+                    │  - Excel de salida (openpyxl)       │
+                    │  - Logs (.log)                      │
+                    └─────────────────────────────────────┘
+
+PRINCIPIOS ARQUITECTÓNICOS:
+
+1. SEPARACIÓN DE RESPONSABILIDADES
+   - CORE: No conoce de UI, no mantiene estado
+   - UI: No contiene lógica de negocio
+   - CONTROLLER: Orquesta llamadas entre capas
+
+2. ESTADO CENTRALIZADO (AppState)
+   - Única fuente de verdad durante toda la sesión
+   - Controller escribe → State almacena → UI lee
+
+3. INMUTABILIDAD DE ENTRADA
+   - El Core nunca modifica DataFrames de entrada sin copiar
+   - Cada operación retorna nuevos DataFrames
+
+4. THREADING PARA NO BLOQUEAR UI
+   - Operaciones largas (entrenamiento) se ejecutan en hilo separado
+   - Callbacks de progreso actualizan barra en tiempo real
+
+
+═════════════════════════════════════════════════════════════════════════════════
+III. ESTRUCTURA DE DIRECTORIOS Y ARCHIVOS
+═════════════════════════════════════════════════════════════════════════════════
+
+pee_forecast_studio/
+│
+├── main.py                    # Punto de entrada; inicializa logging y arranca UI
+│
+├── requirements.txt           # Dependencias Python
+├── build.spec                 # Especificación PyInstaller para compilar .exe
+├── README.md                  # Documentación usuario/instalación
+├── Analysis Results.md        # Resultados de análisis (informativo)
+│
+├── app/                       # CAPA DE APLICACIÓN (orquestación)
+│   ├── __init__.py
+│   ├── config.py              # Configuración centralizada (rutas, constantes, defaults)
+│   ├── controller.py          # Orquestador principal (AppController)
+│   ├── state.py               # AppState: estructura dataclass del estado global
+│
+├── core/                      # CAPA DE LÓGICA (motor de predicción, sin UI)
+│   ├── __init__.py
+│   ├── loader.py              # Lectura de Excel + normalización básica
+│   ├── validator.py           # Validaciones capa 1 (estructura, nulos, duplicados)
+│   ├── cleaner.py             # Orquestador del pipeline de limpieza
+│   ├── cleaner_mechanical.py  # Limpieza paso 1: normalizar_nombre, capitalización
+│   ├── cleaner_key.py         # Limpieza paso 2: genera clave sin stopwords
+│   ├── cleaner_tfidf.py       # Limpieza paso 3: agrupación por TF-IDF + coseno
+│   ├── consolidator.py        # Agrupa alumnos individuales → (programa × conv × inicio)
+│   ├── presence.py            # Grid de presencia y clasificación de estado
+│   ├── features.py            # Feature engineering para ML (15 features)
+│   ├── models.py              # 5 modelos + cross-validation + entrenamiento
+│   ├── predictor.py           # Orquestador del pipeline ML (expanding window + predicciones)
+│   ├── metrics.py             # Cálculo de métricas (MAE, MAPE, RMSE, R²)
+│   ├── stratifier.py          # Asignación de estrato de confiabilidad a predicciones
+│   ├── exporter.py            # Generación del Excel final con formato profesional
+│
+├── ui/                        # CAPA DE PRESENTACIÓN (interfaz gráfica Tkinter)
+│   ├── __init__.py
+│   ├── main_window.py         # Ventana principal; navegación entre pantallas
+│   ├── base_view.py           # Clase base para todas las pantallas
+│   ├── screen_welcome.py      # Pantalla 0: Bienvenida
+│   ├── screen_load.py         # Pantalla 1: Carga de archivos Excel
+│   ├── screen_validate.py     # Pantalla 2: Validación con semáforo (✓/⚠️/❌)
+│   ├── screen_preview.py      # Pantalla 3: Vista previa datos limpios
+│   ├── screen_config.py       # Pantalla 4: Configuración del modelo
+│   ├── screen_training.py     # Pantalla 5: Entrenamiento en vivo con barra de progreso
+│   ├── screen_metrics.py      # Pantalla 6: Métricas y gráficos de validación
+│   ├── screen_predictions.py  # Pantalla 7: Vista previa de predicciones
+│   ├── screen_export.py       # Pantalla 8: Exportación del Excel final
+│
+├── assets/                    # Recursos visuales
+│   ├── theme.json             # Tema ttkbootstrap personalizado
+│   ├── icon.ico               # Icono de la aplicación
+│
+├── data/                      # Datos de sesión
+│   ├── input/                 # Archivos Excel de entrada (db_final_Cu_Ok.xlsx, etc.)
+│   ├── output/                # Excel generados por la aplicación
+│   ├── cache/                 # Caché binario (pickle)
+│   │   ├── session_state.pkl         # Estado guardado entre sesiones
+│   │   ├── tfidf_vectorizer.pkl      # Vectorizador TF-IDF entrenado
+│   │   ├── presence_grid.pkl         # Grid de presencia cached
+│   │
+│   ├── exclusions.json        # Configuración JSON de exclusiones
+│   ├── catalog.xlsx           # Catálogo maestro (opcional)
+│
+├── logs/                      # Logs de ejecución
+│   ├── app.log                # Registro de toda la sesión
+│
+├── tests/                     # Pruebas unitarias
+│   ├── __init__.py
+│   ├── test_cleaner_key.py
+│   ├── test_cleaner_mechanical.py
+│   ├── test_cleaner_tfidf.py
+│   ├── test_features.py
+│   ├── test_presence.py
+│   ├── test_stratifier.py
+│   ├── test_validator.py
+
+
+═════════════════════════════════════════════════════════════════════════════════
+IV. COMPONENTES PRINCIPALES EN DETALLE
+═════════════════════════════════════════════════════════════════════════════════
+
+────────────────────────────────────────────────────────────────────────────────
+A. CAPA DE APLICACIÓN (app/)
+────────────────────────────────────────────────────────────────────────────────
+
+1. config.py - Centro de configuración global
+   
+   Propósito: Centralizar TODOS los valores sin hardcodear en el código
+   
+   Contenidos clave:
+   - APP_NAME, APP_VERSION
+   - Rutas base: ROOT_DIR, DATA_DIR, INPUT_DIR, OUTPUT_DIR, LOGS_DIR
+   - Rutas de archivos específicos: CATALOG_PATH, EXCLUSIONS_PATH, TFIDF_CACHE_PATH
+   - REQUIRED_COLUMNS: ["DNI", "Programa", "Convocatoria", "PEE Empresarial", ...]
+   - ORDEN_CONV: Mapeo de convocatorias (2023-V→0, 2024-I→1, ..., 2026-III→13)
+   - MAPEO_PEE_ESP, MAPEO_SUFIJO: Conversión PEE → número de inicio global
+   - NOMBRES_MODELOS: ["LinearRegression", "Ridge", "RandomForest", 
+                        "GradientBoosting", "XGBoost"]
+   - FEATS: Lista de 15 features para ML
+   - STOPWORDS: Palabras a excluir en limpieza de nombres
+   - ESTRATO_1 a ESTRATO_5: Niveles de confiabilidad de predicciones
+   - Parámetros por defecto (umbral TF-IDF=0.92, min_lanzamientos=3, etc.)
+   
+   Impacto: Cualquier cambio aquí afecta a TODO el programa
+   
+
+
+2. controller.py - AppController (orquestador principal)
+   
+   Propósito: Orquestar llamadas entre UI y Core, mantener flujo de sesión
+   
+   Responsabilidades:
+   - Inicializar AppState (estado global único)
+   - Exponer métodos públicos que la UI llama:
+     * load_files(path_cu, path_c5, path_catalog)
+     * validate() → bool
+     * apply_fixes()
+     * clean_data()
+     * train(on_progress, on_done)
+     * export(output_path)
+   
+   - Recibir callbacks de progreso (on_progress) y llamarlos desde hilos de trabajo
+   - Manejo de excepciones y logging
+   - Guardado/carga de sesión desde cache
+   
+   Flujo ejemplo:
+   UI llama → controller.load_files()
+            → controller llama core.loader.load_cu()
+            → controller escribe en state.load
+            → UI lee state.load y actualiza pantalla
+   
+
+
+3. state.py - AppState (estructura de estado único)
+   
+   Propósito: Centralizar TODO el estado de la sesión en un único objeto
+   
+   Estructura dataclass con 7 sub-estados:
+   
+   a) LoadState: Archivos de entrada
+      - path_cu, path_c5, path_catalog
+      - df_cu_raw, df_c5_raw (DataFrames crudos)
+      - loaded: bool
+   
+   b) ValidationState: Resultados de validación
+      - alerts_cu, alerts_c5: Lista de ValidationAlert
+      - has_errors: bool (bloqueante)
+      - validated: bool
+   
+   c) CleanState: Datos limpios post-procesamiento
+      - df_cu_clean, df_c5_clean
+      - tfidf_groups_cu, tfidf_groups_c5
+      - presence_grid_cu, presence_grid_c5
+      - cleaned: bool
+   
+   d) ModelConfig: Configuración elegida por usuario
+      - tfidf_umbral: float (0.92 default)
+      - modelos_activos: list de nombres
+      - predecir_hasta: str ("2026-III" default)
+      - separar_empresarial, separar_sectorial: bool
+      - min_lanzamientos, umbral_descontinuado: int
+   
+   e) TrainingState: Estado de entrenamiento en progreso
+      - progress_cu, progress_c5: float (0.0 a 1.0)
+      - paso_actual_cu, paso_actual_c5: str
+      - log_entries: list
+      - running, finished: bool
+      - elapsed_sec: float
+   
+   f) ResultsState: Resultados computados
+      - df_results_cu, df_results_c5 (expanding window)
+      - cv_cu, cv_c5 (cross-validation)
+      - mejor_cu, mejor_c5 (nombre del mejor modelo)
+      - pred_cu_26ii, pred_c5_26ii, etc. (predicciones futuras)
+      - df_tr_cu, df_tr_c5 (sustento histórico)
+      - perdida_cu (cursos que no lanzaron)
+   
+   g) ExportState: Control de exportación
+      - output_path: Path al Excel final
+      - hojas_activas: list de nombres de sheets
+      - exported, export_path: bool / Path
+   
+   Patrón de acceso:
+   - Controller escribe: state.load.df_cu_raw = ...
+   - UI lee: if state.validation.has_errors then mostrar error
+
+
+────────────────────────────────────────────────────────────────────────────────
+B. CAPA DE LÓGICA - LOADER (core/loader.py)
+────────────────────────────────────────────────────────────────────────────────
+
+Propósito: Cargar archivos Excel y normalizar tipos de datos
+
+Funciones principales:
+
+1. load_cu(path: Path) → pd.DataFrame
+   - Lee db_final_Cu_Ok.xlsx
+   - Normaliza columnas
+
+2. load_c5(path: Path) → pd.DataFrame
+   - Lee db_final_C5_Ok.xlsx
+   - Normaliza columnas
+
+Proceso interno (_base_load):
+  1. Lee Excel con pd.read_excel(path)
+  2. Limpia precio: "S/ 1,500.00" → 1500.0
+  3. Calcula inicio_num: mapea (Convocatoria, PEE Empresarial) → número de inicio
+     Ejemplo: ("2024-I", "Inicio_1") → 1
+  4. Calcula conv_num: convierte "2024-I" → 1 (orden secuencial)
+  5. Calcula tipo_inicio: 1 si inicio_num es impar, 2 si es par
+  6. Descarta filas con inicio_num inválido
+
+Salida:
+  - df con columnas originales + nuevas: [precio, inicio_num, conv_num, tipo_inicio]
+  - Sin duplicados exactos
+  - Registros: +60,000 típicamente por archivo
+
+
+────────────────────────────────────────────────────────────────────────────────
+C. CAPA DE LÓGICA - VALIDATOR (core/validator.py)
+────────────────────────────────────────────────────────────────────────────────
+
+Propósito: Validación de calidad de datos (Capa 1)
+
+Validaciones ejecutadas:
+
+1. MISSING_COLUMNS
+   - Verifica que estén todas las REQUIRED_COLUMNS
+   - Nivel: ERROR si faltan
+
+2. DNI_NULLS
+   - Alerta si >10% de DNI nulos
+   - Nivel: ERROR si >10%
+
+3. UNKNOWN_CONV
+   - Valida que Convocatoria esté en ORDEN_CONV
+   - Nivel: WARNING
+
+4. PRECIO_NULO
+   - Alerta si hay precios nulos
+   - Nivel: ERROR si >5%, WARNING si ≤5%
+
+5. DUPLICADOS
+   - Detecta (DNI, Programa, Convocatoria) duplicados
+   - Nivel: ERROR
+
+6. VARIANTES_NOMBRES
+   - Detecta nombres con capitalizaciones variantes
+   - Ejemplo: "PROGRAMA BUSINESS" vs "programa business"
+   - Nivel: WARNING
+
+Retorna: List[ValidationAlert]
+  - Ordenada por severidad (ERROR → WARNING → OK)
+  - Cada alert tiene: code, level, message, detail, count, pct
+
+Método: validate_dataframe(df: pd.DataFrame, tipo: str) → list
+
+
+────────────────────────────────────────────────────────────────────────────────
+D. CAPA DE LÓGICA - CLEANER (Pipeline de 3 pasos)
+────────────────────────────────────────────────────────────────────────────────
+
+El pipeline de limpieza es MODULAR y ESPECIALIZADO:
+
+PASO 1: cleaner_mechanical.py
+   Funciones:
+   - normalizar_nombre(s: str) → str
+     * Convierte a minúsculas
+     * Normaliza acentos (á→a, é→e, etc.)
+     * Elimina caracteres especiales (!, $, /, etc.)
+     * Aplica trim()
+     Ejemplo: "PROGRAMA® DE EXECUTIVE BUSINESS!" → "programa de executive business"
+   
+   - unificar_capitalización(s: str) → str
+     * Aplicar Title Case inteligente
+     * Mantiene acrónimos (MBA, EMBA, etc.)
+     Ejemplo: "programa de executive business" → "Programa De Executive Business"
+
+PASO 2: cleaner_key.py
+   Función:
+   - programa_limpio(s: str) → str
+     * Elimina stopwords (de, en, el, la, con, para, y, ...)
+     * Genera clave únicamente de palabras significativas
+     * Convierte a minúsculas
+     Ejemplo: "Programa De Executive Business"
+           → "programa executive business" (sin "de")
+
+PASO 3: cleaner_tfidf.py
+   Función:
+   - agrupar_por_tfidf(nombres: list[str], umbral_coseno: float) → dict
+     * Usa sklearn.feature_extraction.text.TfidfVectorizer
+     * Calcula matriz de similitud coseno entre todos los nombres
+     * Agrupa nombres similares con cosine_similarity > umbral (default 0.92)
+     * Usa Union-Find para transitividad
+     Ejemplo con umbral=0.92:
+       "programa executive business" (variante 1)
+       "programa executive business" (variante 2 con acentos diferentes)
+       → Se mapean a un único canonical "programa executive business"
+     * Retorna dict: {nombre_original → nombre_canonical}
+
+ORQUESTADOR: cleaner.py
+   Función principal: limpiar_df_programas(df, umbral_coseno=0.92) → df
+   
+   Proceso:
+   1. df["Programa_orig"] = df["Programa"]        # Guardar original
+   2. df["Programa"] = apply(normalizar_nombre)
+   3. df["Programa"] = apply(unificar_capitalización)
+   4. df["Programa Limpio"] = apply(programa_limpio)
+   5. mapeo_tfidf = agrupar_por_tfidf(nombres_unicos, umbral)
+   6. df["prog_std"] = df["Programa Limpio"].map(mapeo_tfidf)
+   7. df["Programa_canon"] = nombre_más_frecuente_por_grupo
+   
+   Salida:
+   - df con nuevas columnas:
+     * Programa_orig: nombre original para trazabilidad
+     * Programa: nombre capitalizado
+     * Programa Limpio: clave sin stopwords
+     * prog_std: clave canónica del grupo TF-IDF
+     * Programa_canon: nombre legible del canónico
+   
+   Ejemplo:
+   Input:  100,000 registros con "PROGRAMA BUSINESS EXECUTIVE", "Programa Business Executive",
+           "programa business EXECUTIVE", etc.
+   Output: Todo mapea a prog_std="programa business executive", Programa_canon="Programa Business Executive"
+   
+   Típicamente: 300 nombres únicos → 80 grupos canónicos
+
+
+────────────────────────────────────────────────────────────────────────────────
+E. CAPA DE LÓGICA - CONSOLIDATOR (core/consolidator.py)
+────────────────────────────────────────────────────────────────────────────────
+
+Propósito: Agregar datos de alumnos individuales al nivel (programa, convocatoria, inicio)
+
+Función principal: consolidar(df: pd.DataFrame, group_nat: bool=False) → pd.DataFrame
+
+Entrada: DataFrame limpio con columnas:
+  prog_std, Programa_canon, Naturaleza, Convocatoria, conv_num, inicio_num, precio, DNI
+
+Salida: Consolidado una fila por (programa, convocatoria, inicio) con:
+  - Matriculados: conteo de DNI únicos
+  - Precio_medio: mediana de precios
+
+Lógica:
+  1. Filtra solo CONVS_VALIDAS:
+     ["2024-I", "2024-II", "2024-III", "2024-IV", "2024-V",
+      "2025-I", "2025-II", "2025-III", "2025-IV", "2025-V",
+      "2026-I", "2026-II"]
+  
+  2. Agrupa por [prog_std, Programa_canon, Convocatoria, conv_num, inicio_num]
+     (y Naturaleza si group_nat=True)
+  
+  3. Aplica agregaciones:
+     - Matriculados = COUNT(DNI)
+     - Precio_medio = MEDIAN(precio)
+  
+  4. Añade columnas computadas:
+     - tipo_inicio = 1 si inicio_num es impar, 2 si par
+     - conv_inicio_label = "2024-I · I1", "2024-I · I2", etc.
+  
+  5. Ordena por (Naturaleza, prog_std, conv_num, inicio_num)
+  
+  Ejemplo:
+  Input:  100,000 registros individuales de alumnos
+  Output: 10,000 filas (300 programas × 40 ciclos × 2 inicios)
+
+
+────────────────────────────────────────────────────────────────────────────────
+F. CAPA DE LÓGICA - PRESENCE (core/presence.py)
+────────────────────────────────────────────────────────────────────────────────
+
+Propósito: Construir grid de presencia (todas las combinaciones) y clasificar
+cada celda (programa × convocatoria × inicio) según su estado.
+
+Función principal: construir_grid_presencia(cons: DataFrame, 
+                                             umbral_descontinuado=4) → DataFrame
+
+Estados clasificables:
+  1. 'dictado':        El programa se dictó en esa convocatoria/inicio
+  2. 'no_dictado':     Existía pero no se programó ese ciclo
+  3. 'aun_no_existe':  Antes de su primera aparición
+  4. 'descontinuado':  N convocatorias consecutivas sin aparecer (N=umbral)
+
+Lógica de clasificación:
+  1. Crear grid cartesiano:
+     - Para cada programa único
+     - × cada convocatoria en CONVS_ANALISIS
+     - × cada inicio en [1..10]
+     - Resultado: ~40,000 filas (300 progs × 13 convs × 10 inicios)
+  
+  2. Merge con datos reales del consolidado
+     - LEFT JOIN: grid ← consolidado
+     - Columnas coincidentes: [prog_std, Convocatoria, inicio_num]
+  
+  3. Calcular primeira/última aparición por programa
+     - primera_conv_num = MIN(conv_num) donde Matriculados > 0
+     - ultima_conv_num = MAX(conv_num) donde Matriculados > 0
+  
+  4. Clasificar cada celda:
+     - IF Matriculados > 0 (tiene datos reales)    → 'dictado'
+     - IF conv_num < primera_conv_num              → 'aun_no_existe'
+     - IF (conv_num - ultima_conv_num) ≥ umbral    → 'descontinuado'
+     - ELSE                                        → 'no_dictado'
+  
+  Salida: Grid con columnas:
+    prog_std, Programa_canon, Naturaleza, Convocatoria, conv_num, inicio_num,
+    Matriculados (puede ser NaN), estado, n_ausencias_consec
+
+Uso posterior:
+  - Features de presencia para ML
+  - Estratificación de predicciones
+  - Reporte "Grid de presencia" en Excel
+
+
+────────────────────────────────────────────────────────────────────────────────
+G. CAPA DE LÓGICA - FEATURES (core/features.py)
+────────────────────────────────────────────────────────────────────────────────
+
+Propósito: Feature engineering sin data leakage para el modelo predictivo
+
+Función principal: build_features(cons: DataFrame, presence_stats: DataFrame,
+                                   group_nat: bool) → DataFrame
+
+Entrada: Consolidado + estadísticas de presencia
+
+Salida: DataFrame con 15 features + target (Matriculados)
+
+FEATURES GENERADAS (por (programa, convocatoria, inicio)):
+
+A) TEMPORALES (información de secuencia):
+   1. conv_num:      Número secuencial de convocatoria (0-13)
+   2. inicio_num:    Número de inicio (1-10)
+   3. tipo_inicio:   Tipo de inicio (1=impar, 2=par)
+
+B) HISTÓRICAS (agregadas ANTES de la fila actual, sin data leakage):
+   4. n_lanzamientos:  Cuántas veces el programa fue dictado antes
+   5. prom_hist:       Promedio histórico de matriculados
+   6. med_hist:        Mediana histórica de matriculados
+   7. std_hist:        Desviación estándar histórica
+
+C) LAGS (rezagados, saltan ausencias):
+   8. lag1:            Matriculados del ciclo anterior que sí fue dictado
+   9. lag2:            Matriculados dos ciclos atrás que sí fue dictado
+   
+   Nota: Los lags solo consideran filas donde Matriculados > 0
+   Esto evita confundir "no fue programado" con "fue programado pero 0 alumnos"
+
+D) TENDENCIA:
+   10. tendencia:      Pendiente de regresión lineal sobre histórico
+                       Si histórico < 3 ciclos → 0.0
+
+E) PRESENCIA:
+   11. n_ausencias_consecutivas: Cuántos ciclos seguidos sin lanzar
+   12. tasa_presencia:            % de ciclos disponibles donde se lanzó
+   13. conv_desde_debut:          Ciclos desde la primera aparición
+   14. conv_desde_ultima:         Ciclos desde la última aparición
+   15. estado_anterior:           Estado en el último ciclo disponible
+
+CÁLCULO SIN DATA LEAKAGE:
+   Para cada programa en cada paso (conv_num, inicio_num):
+   - hist = todos los registros anteriores del mismo programa
+   - Calcular features SOLO sobre hist
+   - La fila actual (conv_num, inicio_num) NO se incluye en hist
+   - Esto asegura que el modelo solo ve información pasada
+
+Ejemplo:
+  Programa "MBA Executive"
+  Histórico disponible: 2024-I/I1, 2024-I/I2, 2024-II/I1
+  
+  Para predecir 2024-II/I2:
+    hist = [2024-I/I1, 2024-I/I2, 2024-II/I1]
+    n_lanzamientos = 3
+    prom_hist = (100 + 95 + 110) / 3 = 101.67
+    lag1 = 110 (de 2024-II/I1)
+    lag2 = 95 (de 2024-I/I2)
+
+Salida: +10,000 filas de features para entrenamiento
+
+
+────────────────────────────────────────────────────────────────────────────────
+H. CAPA DE LÓGICA - MODELS (core/models.py)
+────────────────────────────────────────────────────────────────────────────────
+
+Propósito: Instanciar, entrenar y evaluar 5 modelos de ML
+
+5 MODELOS CONFIGURADOS:
+
+1. LinearRegression
+   - Modelo base simple
+   - Parámetros: default
+   - Uso: benchmark
+
+2. Ridge
+   - Regresión lineal con regularización L2
+   - Parámetros: alpha=1.0
+   - Uso: evitar overfitting en características colineales
+
+3. RandomForest
+   - Ensemble de árboles de decisión
+   - Parámetros:
+     * n_estimators=300
+     * min_samples_leaf=2 (prefiere árboles profundos)
+     * random_state=42
+     * n_jobs=-1 (paralelización)
+   - Uso: capturar interacciones no lineales
+
+4. GradientBoosting
+   - Ensamble boosting secuencial
+   - Parámetros:
+     * n_estimators=300
+     * max_depth=4 (árboles medianos)
+     * learning_rate=0.05 (aprendizaje lento)
+     * subsample=0.8 (regularización)
+     * random_state=42
+   - Uso: combinación de precisión y regularización
+
+5. XGBoost
+   - Gradient Boosting optimizado
+   - Parámetros: idénticos a GradientBoosting + optimizaciones internas
+   - Uso: máxima precisión
+
+VALIDACIÓN CRUZADA:
+
+Función: cross_validate_all(df_ml: DataFrame, n_splits=5, modelos_activos) → DataFrame
+
+Usa TimeSeriesSplit (respeta orden temporal):
+  - Split 1: Train=[ciclo 0], Test=[ciclo 1]
+  - Split 2: Train=[ciclos 0-1], Test=[ciclo 2]
+  - Split 3: Train=[ciclos 0-2], Test=[ciclo 3]
+  - Split 4: Train=[ciclos 0-3], Test=[ciclo 4]
+  - Split 5: Train=[ciclos 0-4], Test=[ciclo 5]
+
+Garantiza que NO hay data leakage temporal
+
+Retorna: DataFrame con métricas por modelo (ordenado por MAPE ascendente):
+  - Modelo | MAE | MAPE (%) | RMSE | R²
+
+Ejemplo salida:
+  Modelo              MAE      MAPE      RMSE      R²
+  XGBoost            8.5       12.3      15.2      0.89
+  GradientBoosting   9.1       13.1      16.1      0.88
+  RandomForest       9.3       13.5      16.5      0.87
+  Ridge              11.2      15.8      18.3      0.82
+  LinearRegression   12.5      17.2      19.1      0.78
+
+
+────────────────────────────────────────────────────────────────────────────────
+I. CAPA DE LÓGICA - PREDICTOR (core/predictor.py)
+────────────────────────────────────────────────────────────────────────────────
+
+Propósito: Orquestar el pipeline COMPLETO de predicción
+
+Función principal: run_pipeline(state: AppState, on_progress: Callable) → None
+  Modifica state.results in-place
+
+Secuencia de ejecución:
+
+FASE 1: PREPARACIÓN DE DATOS
+  1. Limpia nombres (Paso 1-3 del cleaner pipeline)
+  2. Consolida alumnos individuales
+  3. Construye grid de presencia
+  4. Calcula estadísticas de presencia
+  5. Genera features (15 columnas)
+  Resultado: df_ml_cu, df_ml_c5 listas para ML
+
+FASE 2: VALIDACIÓN CRUZADA GLOBAL
+  1. Ejecuta TimeSeriesSplit (5 folds)
+  2. Entrena cada modelo en los 5 folds
+  3. Calcula MAPE, MAE, RMSE, R² en cada fold
+  4. Selecciona mejor modelo (menor MAPE promedio)
+  5. Log: "Mejor modelo CU: XGBoost | C5: GradientBoosting"
+  Resultado: cv_cu, cv_c5 DataFrames + mejor_cu, mejor_c5 strings
+
+FASE 3: EXPANDING WINDOW (BACKTEST)
+  Loop sobre secuencia temporal de 27 pasos (ciclos × inicios):
+  
+  PASOS_SECUENCIA = [
+    ("2024-I", 1), ("2024-I", 2),
+    ("2024-II", 3), ("2024-II", 4),
+    ...
+    ("2026-III", 5), ("2026-III", 6),
+  ]
+  
+  Para cada paso i:
+    - Datos de entrenamiento: pasos[0:i]
+    - Datos de validación: paso[i]
+    - Entrenar cada modelo en pasos[0:i]
+    - Predecir paso[i]
+    - Calcular MAE, MAPE, RMSE, R²
+    - Guardar fila con: Convocatoria, Inicio, Alumnos Reales, Alumnos Predichos, Métrica, etc.
+  
+  Resultado: df_results_cu, df_results_c5 con 27 filas cada uno
+  
+  Uso:
+  - Simula cómo el modelo se comportaría prediciendo eventos futuros
+  - Análisis de estabilidad temporal
+  - Méricas de confianza
+
+FASE 4: MODELO FINAL
+  1. Entrenar mejor modelo (desde FASE 2) en dataset COMPLETO
+  2. Guardar modelo serializado (joblib)
+  Resultado: mod_cu_final, mod_c5_final listos para predicciones nuevas
+
+FASE 5: PREDICCIONES FUTURAS
+  Para cada programa individual, predecir:
+  - 2026-II Inicio_2 (conv_num=12, inicio_num=4)
+  - 2026-III Inicio_1 (conv_num=13, inicio_num=5)
+  - 2026-III Inicio_2 (conv_num=13, inicio_num=6)
+  
+  Funciones de predicción:
+  - _predecir_inicio(cons, modelo, conv_str, conv_num, inicio_num, 
+                     mejor_modelo_name, group_nat) → DataFrame
+  
+  Lógica:
+    1. Para cada programa en cons
+    2. Calcular features para (conv_num, inicio_num)
+       usando histórico hasta conv_num-1
+    3. Usar modelo.predict(features)
+    4. Retornar programa, predicción, intervalo confianza (±1.96σ)
+  
+  Resultado: 4 DataFrames de predicción
+    pred_cu_26ii_i2, pred_cu_26iii_i1, pred_cu_26iii_i2
+    pred_c5_26ii_i2, pred_c5_26iii_i1, pred_c5_26iii_i2
+
+FASE 6: ESTRATIFICACIÓN
+  Para cada predicción, asignar ESTRATO de confiabilidad:
+  - ESTRATO_1 "Alta": activo + historial completo
+  - ESTRATO_2 "Media": activo + ausencias recientes
+  - ESTRATO_3 "Baja": pocas apariciones
+  - ESTRATO_4 "Nueva": sin historial (cold-start)
+  - ESTRATO_5 "Inactivo": descontinuado
+
+Callbacks de progreso:
+  on_progress(tipo="CU"|"C5", paso=i, total=27, mensaje=str, ensemble=ModelName)
+  La UI actualiza barra de progreso en tiempo real
+
+Tiempo típico: 2-5 minutos según tamaño dataset
+
+
+────────────────────────────────────────────────────────────────────────────────
+J. CAPA DE LÓGICA - EXPORTER (core/exporter.py)
+────────────────────────────────────────────────────────────────────────────────
+
+Propósito: Generar Excel final con formato profesional y 9+ hojas
+
+Función principal: export_to_excel(state: AppState, output_path: Path) → Path
+
+Usa openpyxl para control granular de formato
+
+9+ HOJAS GENERADAS:
+
+1. MÉTRICAS CU (Cursos)
+   - Tabla CV: modelos vs MAPE/MAE/RMSE/R²
+   - Resumen por convocatoria
+   - MAPE por año
+   - Gráfico de barras (MAPE por convocatoria)
+
+2. MÉTRICAS C5 (Diplomas)
+   - Idem a Métricas CU
+
+3. PREDICCIONES CU 2026-II
+   - Todas las predicciones de CU para 2026-II Inicio_2
+   - Columnas: Programa, Naturaleza, Predicción, Intervalo confianza, Estrato, Tendencia
+
+4. PREDICCIONES C5 2026-II
+   - Idem para C5
+
+5. RESUMEN EJECUTIVO
+   - KPIs principales
+   - Mejores modelos recomendados
+   - Alertas de confianza
+
+6. SUSTENTO HISTÓRICO CU
+   - Tabla: Programa, Convocatoria, Inicio, Matriculados, Precio_medio, Features
+
+7. SUSTENTO HISTÓRICO C5
+   - Idem para C5
+
+8. PREDICCIONES CU 2026-III
+   - Iniciós 1 y 2 separados
+
+9. PREDICCIONES C5 2026-III
+   - Iniciós 1 y 2 separados
+
+10. GRID DE PRESENCIA
+    - Matriz (programa × convocatoria × inicio)
+    - Estados: dictado (verde), no_dictado (gris), descontinuado (rojo)
+
+FORMATO Y ESTILO:
+
+Encabezados:
+  - Color fondo: Azul oscuro (1F3864)
+  - Texto: Blanco, Arial, 12pt, Bold
+  - Alineación: Centro + Vertical center
+
+Datos:
+  - Fuente: Arial, 10pt
+  - Borde: Gris claro (BFBFBF) en todas las celdas
+
+Colores semáforo (MAPE):
+  - Verde (C6EFCE): MAPE ≤ 15%
+  - Amarillo (FFEB9C): 15% < MAPE ≤ 30%
+  - Rojo (FFC7CE): MAPE > 30%
+
+Ancho columnas:
+  - Automático basado en contenido
+  - Máximo 50 caracteres con wrap_text
+
+Congelación de encabezados:
+  - Primera fila congelada para scroll vertical
+
+
+════════════════════════════════════════════════════════════════════════════════
+V. CAPA DE PRESENTACIÓN - INTERFAZ GRÁFICA (ui/)
+════════════════════════════════════════════════════════════════════════════════
+
+FRAMEWORK: tkinter + ttkbootstrap
+PATRÓN: Wizard de 9 pantallas (0-8), navegación lineal + botones back/next
+
+VENTANA PRINCIPAL (main_window.py):
+
+Estructura:
+  ┌─────────────────────────────────────────────────────┐
+  │ [Logo] PEE FORECAST STUDIO v1.0.0                   │
+  ├─────────────────────────────────────────────────────┤
+  │ Step 1/9 • Bienvenida [===•••••••••••••••••••••••] │
+  ├─────────────────────────────────────────────────────┤
+  │                                                     │
+  │   [CONTENIDO DE LA PANTALLA ACTUAL]               │
+  │   Generado dinámicamente por la clase Screen*      │
+  │                                                     │
+  ├─────────────────────────────────────────────────────┤
+  │ [< Back] [Siguiente >] [Cancelar]                  │
+  └─────────────────────────────────────────────────────┘
+
+Componentes:
+  1. Header: Logo + título + versión
+  2. Stepper: Indicador de progreso (paso actual / total)
+  3. Content: Frame dinámico donde se carga la Screen actual
+  4. Footer: Botones de navegación
+
+Navegación:
+  - Click "Next" → emit event <<NavigateTo>> con número de siguiente pantalla
+  - Click "Back" → navegar a pantalla anterior
+  - Control central en MainWindow._on_navigate()
+  - Validación: algunas pantallas requieren completar antes de avanzar
+
+PANTALLAS INDIVIDUALES (9 screens):
+
+0. ScreenWelcome
+   Contenido:
+   - Bienvenida y descripción de qué hace la app
+   - Instrucciones de requisitos (archivos de entrada)
+   - Botón para continuar
+   
+   Validación: ninguna (siempre puede avanzar)
+
+1. ScreenLoad (Pantalla de Carga)
+   Contenido:
+   - Dos exploradores de archivos: CU y C5
+   - Campo opcional para catálogo
+   - Resumen de filas/convocatorias/programas por archivo
+   - Botón "Cargar"
+   
+   Acción al hacer clic "Cargar":
+   - Llama controller.load_files(path_cu, path_c5, path_catalog)
+   - Muestra spinner mientras carga
+   - Actualiza state.load
+   - Habilita botón "Siguiente"
+   
+   Validación: archivos deben existir y ser .xlsx
+
+2. ScreenValidate (Pantalla de Validación)
+   Contenido:
+   - Tabla de alertas con semáforo (✓ OK, ⚠️ WARNING, ❌ ERROR)
+   - Para cada alerta: code, level, message, [Ver detalle]
+   - Botón "Auto-fix" para aplicar correcciones
+   - Resumen: X alertas, Y errores bloqueantes
+   
+   Acción:
+   - Ejecuta controller.validate()
+   - Muestra alerts_cu y alerts_c5
+   - Si has_errors=True, muestra warning rojo
+   - Click "Auto-fix" → controller.apply_fixes()
+   
+   Validación: solo puede avanzar si has_errors=False
+
+3. ScreenPreview (Vista Previa de Datos Limpios)
+   Contenido:
+   - Slider: ajusta umbral TF-IDF (0.80 a 0.99)
+   - Botón "Re-limpiar con nuevo umbral"
+   - Tabla: muestra sample (primeras 100 filas) del df_cu_clean
+   - Estadísticas: X programas originales → Y grupos canónicos
+   
+   Acción:
+   - Ajustar slider → actualiza config.tfidf_umbral
+   - Click "Re-limpiar" → controller.clean_data()
+   - Muestra GridView con columnas: Programa_orig, Programa_canon, Convocatoria, Matriculados
+   
+   Validación: ninguna (puede avanzar sin cambios)
+
+4. ScreenConfig (Configuración del Modelo)
+   Contenido:
+   - Checkboxes: seleccionar modelos activos (default todos 5)
+   - Dropdown: predecir hasta qué convocatoria (default "2026-III")
+   - Spinbox: umbral TF-IDF (0.80-0.99)
+   - Spinbox: min_lanzamientos (1-10)
+   - Toggle: separar por Naturaleza (Empresarial/Sectorial)
+   - Tabla: exclusiones manuales (conv, inicio) a no entrenar
+   
+   Acción:
+   - Cada cambio actualiza state.config
+   - Los cambios se usan en pantalla siguiente (entrenamiento)
+   
+   Validación: debe seleccionar al menos 1 modelo
+
+5. ScreenTraining (Entrenamiento en Vivo)
+   Contenido:
+   - Barras de progreso: CU [=====•••••] 50%, C5 [==•••••••••] 20%
+   - Paso actual: "Validación cruzada CU..."
+   - Log en vivo: scroll de mensajes (últimos 20)
+   - Botón "Detener" si está en progreso
+   - Botón "Siguiente" (solo aparece cuando finished=True)
+   
+   Acción:
+   - Click "Siguiente" en ScreenConfig → controller.train()
+   - train() lanza hilo separado con _train_background()
+   - Hilo llama core.predictor.run_pipeline()
+   - Cada 2-3 segundos, on_progress callback actualiza UI
+   - Cuando termina, finished=True → habilita "Siguiente"
+   
+   Validación: no puede avanzar hasta finished=True
+
+6. ScreenMetrics (Métricas y Gráficos)
+   Contenido:
+   - Tabs: "Validación Cruzada", "Expanding Window", "Análisis por Convocatoria"
+   
+   Tab 1: CV
+   - Tabla: Modelo | MAE | MAPE | RMSE | R²
+   - Mejor modelo destacado
+   
+   Tab 2: Expanding Window
+   - Tabla: Convocatoria, Inicio, Real, Predicho, MAE, MAPE
+   - Gráfico de líneas: Real vs Predicho en el tiempo
+   
+   Tab 3: Análisis por Convocatoria
+   - Tabla: Convocatoria | Real_total | Pred_total | MAPE | Estado
+   
+   Contenido: solo lectura, informativo
+
+7. ScreenPredictions (Vista Previa de Predicciones)
+   Contenido:
+   - Dropdown: seleccionar qué predecir
+     * "2026-II Inicio_2 (CU)"
+     * "2026-II Inicio_2 (C5)"
+     * "2026-III Inicio_1 (CU)"
+     * etc.
+   - Tabla filtrable: Programa, Predicción, Intervalo conf., Estrato, Tendencia
+   - Resumen: X predicciones Alta/Media/Baja/Nueva/Inactivo
+   
+   Funcionalidad:
+   - Click en columna "Estrato" → color código (verde/amarillo/rojo)
+   - Click "Exportar CSV" (opcional)
+   
+   Validación: ninguna, solo información
+
+8. ScreenExport (Exportación Final)
+   Contenido:
+   - Selector de ruta de salida (folder browser)
+   - Nombre de archivo: "pee_forecast_2026_Q3.xlsx" (default)
+   - Checkboxes: seleccionar hojas a incluir (default todas)
+   - Botón "Generar Excel"
+   - Progreso: "Generando Excel... Hoja 5/10"
+   - Resultado: "✓ Exportado a C:\Users\...\pee_forecast_2026_Q3.xlsx"
+   - Botón "Abrir carpeta" (os.startfile)
+   
+   Acción:
+   - Click "Generar Excel" → controller.export(output_path)
+   - Llama core.exporter.export_to_excel()
+   - Muestra progreso en tiempo real
+   - Cuando termina, habilita "Abrir carpeta"
+   
+   Validación: ruta debe ser válida y tener permisos escritura
+
+PATRÓN BASE_VIEW.py:
+
+Clase abstracta ScreenBase (hereda tk.Frame):
+  
+  __init__(self, parent, controller):
+      super().__init__(parent)
+      self.controller = controller
+      self.state = controller.state
+      self.build()
+  
+  def build(self):
+      """Override en cada subclase para construir UI específica"""
+      raise NotImplementedError
+  
+  def navigate_to(self, screen_num):
+      """Emitir evento para navegar"""
+      self.event_generate("<<NavigateTo>>", data=screen_num)
+  
+  def refresh(self):
+      """Llamado cuando pantalla se muestra"""
+      pass
+
+Patrón de actualización:
+  - Cuando la pantalla se muestra, se llama refresh()
+  - refresh() lee self.state y actualiza widgets
+  - Datos vinculados bidireccionalmentea state via StringVar / IntVar
+
+TEMA VISUAL (ttkbootstrap):
+
+Tema: superhero (oscuro) personalizado
+Colores:
+  - Primario: Azul #2E75B6
+  - Secundario: Verde #117A65
+  - Fondo: Gris oscuro #1F3864
+  - Texto: Blanco #FFFFFF
+  - Alertas: Rojo #E74C3C, Amarillo #F39C12
+
+Fuentes:
+  - Encabezados: Arial Bold 14
+  - Texto: Arial Regular 10
+  - Monospace (código): Courier New 9
+
+
+═════════════════════════════════════════════════════════════════════════════════
+VI. FLUJO COMPLETO DE DATOS (End-to-End)
+═════════════════════════════════════════════════════════════════════════════════
+
+ESTADO INICIAL:
+  App arranca → main() → AppController() → MainWindow(controller)
+  → ScreenWelcome mostrada
+
+PASO 1: USUARIO CARGA ARCHIVOS
+  UI: ScreenLoad
+    User selecciona: db_final_Cu_Ok.xlsx, db_final_C5_Ok.xlsx
+    User hace click "Cargar"
+  
+  Flujo:
+    ScreenLoad.on_load_click()
+    → controller.load_files(path_cu, path_c5, path_catalog)
+    → core.loader.load_cu(path_cu)
+    → core.loader.load_c5(path_c5)
+    → state.load.df_cu_raw = df_cu    [+60,000 filas]
+    → state.load.df_c5_raw = df_c5    [+30,000 filas]
+    → state.load.loaded = True
+    → UI actualiza tabla de resumen
+    → User hace click "Siguiente"
+
+PASO 2: USUARIO VALIDA DATOS
+  UI: ScreenValidate
+    Muestra alertas de calidad
+    User hace click "Auto-fix"
+  
+  Flujo:
+    ScreenValidate.on_validate_click()
+    → controller.validate()
+    → core.validator.validate_dataframe(state.load.df_cu_raw)
+    → core.validator.validate_dataframe(state.load.df_c5_raw)
+    → state.validation.alerts_cu = [ValidationAlert(...), ...]
+    → state.validation.alerts_c5 = [ValidationAlert(...), ...]
+    → state.validation.has_errors = (len(errors) > 0)
+    
+    Si user hace click "Auto-fix":
+    → controller.apply_fixes()
+    → state.load.df_cu_raw = apply_auto_fixes(...)
+    → state.load.df_c5_raw = apply_auto_fixes(...)
+    → UI actualiza tabla de alertas
+    
+    → User hace click "Siguiente"
+
+PASO 3: USUARIO VE DATOS LIMPIOS
+  UI: ScreenPreview
+    Ajusta slider TF-IDF = 0.92
+    User hace click "Re-limpiar"
+  
+  Flujo:
+    ScreenPreview.on_reclean_click()
+    → state.config.tfidf_umbral = 0.92
+    → controller.clean_data()
+    → core.cleaner.limpiar_df_programas(state.load.df_cu_raw, 0.92)
+       1. Normaliza nombres (Paso 1-2)
+       2. Genera claves (Paso 3)
+       3. Agrupa por TF-IDF (Paso 4)
+       4. Retorna df_cu_clean con prog_std, Programa_canon
+    → core.cleaner.limpiar_df_programas(state.load.df_c5_raw, 0.92)
+    → state.clean.df_cu_clean = df_cu_clean    [+60,000 filas, 80 grupos]
+    → state.clean.df_c5_clean = df_c5_clean    [+30,000 filas, 50 grupos]
+    
+    → core.consolidator.consolidar(df_cu_clean, group_nat=False)
+    → core.presence.construir_grid_presencia(cons_cu)
+    → state.clean.presence_grid_cu = grid_cu
+    → state.clean.cleaned = True
+    → UI muestra tabla con 100 primeras filas
+    → User hace click "Siguiente"
+
+PASO 4: USUARIO CONFIGURA MODELO
+  UI: ScreenConfig
+    - Selecciona modelos: [✓] XGBoost, [✓] GradientBoosting, [✓] RandomForest, ...
+    - Predecir hasta: "2026-III"
+    - Min lanzamientos: 3
+    - User hace click "Siguiente"
+  
+  Flujo:
+    state.config.modelos_activos = ["XGBoost", "GradientBoosting", "RandomForest", ...]
+    state.config.predecir_hasta = "2026-III"
+    state.config.min_lanzamientos = 3
+    → User hace click "Siguiente"
+
+PASO 5: USUARIO INICIA ENTRENAMIENTO
+  UI: ScreenTraining
+    User ve: barra de progreso CU [====•••••] 40%
+             barra de progreso C5 [=•••••••••] 10%
+             Mensaje: "Validación cruzada CU... (Fase 2/6)"
+  
+  Flujo (en hilo separado):
+    controller.train(on_progress, on_done)
+    → core.predictor.run_pipeline(state, on_progress)
+    
+    FASE 1: Preparación
+      on_progress("CU", 1, 6, "Limpiando datos...")
+      → consuma datos, construye features
+      → on_progress callback actualiza UI
+    
+    FASE 2: CV global
+      on_progress("CU", 2, 6, "Validación cruzada (5-fold)...")
+      → TimeSeriesSplit
+      → entrena 5 × 5 modelos
+      → cv_cu = [[XGBoost MAE:8.5, MAPE:12.3, ...], ...]
+      → mejor_cu = "XGBoost"
+    
+    FASE 3: Expanding window (backtest)
+      for paso in PASOS_SECUENCIA (27 pasos):
+          on_progress("CU", paso, 27, f"Expanding window {paso}/27...")
+          → entrena en datos[0:paso]
+          → predice datos[paso]
+          → calcula MAE, MAPE
+          → df_results_cu += fila
+      
+    FASE 4: Modelo final
+      on_progress("CU", 25, 6, "Entrenando modelo final...")
+      → entrenar mejor modelo en dataset COMPLETO
+      → mod_cu_final listo
+    
+    FASE 5: Predicciones futuras
+      on_progress("CU", 26, 6, "Generando predicciones futuras...")
+      → para cada programa
+      → predecir 2026-II, 2026-III Inicio 1-2
+      → state.results.pred_cu_26ii_i2, etc. llenas
+    
+    FASE 6: Estratificación
+      on_progress("CU", 27, 6, "Estratificando predicciones...")
+      → asignar Estrato (Alta/Media/Baja/Nueva/Inactivo)
+      → state.results.computed = True
+    
+    on_done() → Habilita botón "Siguiente"
+
+PASO 6: USUARIO VE MÉTRICAS
+  UI: ScreenMetrics
+    - Tab "Validación Cruzada": tabla cv_cu ordenada por MAPE
+    - Tab "Expanding Window": gráfico Real vs Predicho
+    - Tab "Por Convocatoria": MAPE por convocatoria
+    → User hace click "Siguiente"
+
+PASO 7: USUARIO VE PREDICCIONES
+  UI: ScreenPredictions
+    - Dropdown: selecciona "2026-II Inicio_2 (CU)"
+    - Tabla: 80 programas con predicción, intervalo confianza, estrato
+    - Colores: Alta=verde, Media=amarillo, Baja=naranja, Nueva=azul, Inactivo=gris
+    → User hace click "Siguiente"
+
+PASO 8: USUARIO EXPORTA EXCEL
+  UI: ScreenExport
+    User hace click "Generar Excel"
+  
+  Flujo:
+    controller.export(output_path)
+    → core.exporter.export_to_excel(state, output_path)
+    
+    HOJAS GENERADAS:
+      1. openpyxl.Workbook()
+      2. ws = wb.create_sheet("Métricas CU")
+         → escribe tabla cv_cu + gráfico
+      3. ws = wb.create_sheet("Métricas C5")
+         → escribe tabla cv_c5 + gráfico
+      4-9. Predicciones, sustento, grid presencia
+      
+      Formato:
+      - Encabezados azul oscuro + texto blanco
+      - Bordes gris claro
+      - Colores semáforo (verde/amarillo/rojo) basado en MAPE
+      - Ancho columnas automático
+      - Congelación de primera fila
+      
+      → wb.save(output_path)
+    
+    → UI muestra: "✓ Exportado a C:\Users\...\Predicciones_2026.xlsx"
+    → User hace click "Abrir carpeta" → os.startfile()
+    → Windows Explorer abre carpeta con Excel
+
+
+═════════════════════════════════════════════════════════════════════════════════
+VII. ARCHIVOS DE ENTRADA REQUERIDOS
+═════════════════════════════════════════════════════════════════════════════════
+
+La aplicación requiere 2 archivos Excel de entrada en data/input/:
+
+1. db_final_Cu_Ok.xlsx - Datos históricos de CURSOS (CU)
+   Tamaño: ~60,000 filas
+   
+   Columnas REQUERIDAS (según REQUIRED_COLUMNS):
+   │ DNI        │ Programa   │ Convocatoria │ PEE Empresarial │ Precio lista │ Naturaleza │ Tipo │
+   ├────────────┼────────────┼──────────────┼─────────────────┼──────────────┼────────────┼──────┤
+   │ 12345678   │ MBA Exec   │ 2024-I       │ Inicio_1        │ S/ 1,500.00  │ E          │ CU   │
+   │ 87654321   │ EMBA       │ 2024-I       │ Inicio_1        │ S/ 2,000.00  │ E          │ CU   │
+   │ ...        │ ...        │ ...          │ ...             │ ...          │ ...        │ ...  │
+   
+   Rango temporal: 2023-V hasta 2026-II (o más reciente)
+   
+   Formatos de PEE Empresarial aceptados:
+   - "Inicio_1", "Inicio_2", "inicio_1", "inicio_2" (para convocatorias normales)
+   - "V_PEE", "VI_PEE" (para 2023-V específicamente)
+   
+   Naturaleza: "E" (Empresarial), "S" (Sectorial), etc.
+
+2. db_final_C5_Ok.xlsx - Datos históricos de DIPLOMAS (C5)
+   Tamaño: ~30,000 filas
+   
+   Misma estructura que CU
+   Tipo: "C5"
+   Puede tener convocatorias diferentes
+   
+   Naturaleza: más relevante para C5 (si es Empresarial vs Sectorial)
+
+3. OPCIONAL: catalog.xlsx
+   Catálogo maestro de programas
+   Usado para enriquecer datos (no es crítico)
+
+VALIDACIONES DE ENTRADA (capa 1):
+
+La aplicación valida automáticamente:
+✓ Columnas requeridas presentes
+✓ DNI sin nulos masivos (>10%)
+✓ Convocatorias reconocidas (en ORDEN_CONV)
+✓ Precio con <5% nulos
+✓ Sin duplicados exactos
+✓ Nombres sin variantes excesivas
+
+
+═════════════════════════════════════════════════════════════════════════════════
+VIII. MODELOS DE MACHINE LEARNING - DETALLES TÉCNICOS
+═════════════════════════════════════════════════════════════════════════════════
+
+DATASET DE ENTRENAMIENTO:
+
+Tamaño típico:
+  - CU: 8,000-12,000 filas (programa × convocatoria × inicio)
+  - C5: 4,000-6,000 filas
+  - Features: 15 columnas
+  - Target: Matriculados (0-200+)
+
+Características:
+  - Series temporal → respeta orden con TimeSeriesSplit
+  - Valores objetivo: discretos (conteos de alumnos)
+  - Relación no lineal probable (entre features y matriculados)
+  - Desbalance posible (algunos programas tienen 0 matriculados)
+
+ALGORITMOS Y PARÁMETROS:
+
+1. LinearRegression (sklearn)
+   Parámetros: default
+   Comportamiento:
+   - Modelo lineal simple: y = w0 + w1*x1 + w2*x2 + ... + w15*x15
+   - Rápido, interpretable
+   - Propensión a underfitting en datos complejos
+
+2. Ridge (sklearn)
+   Parámetros: alpha=1.0
+   Comportamiento:
+   - Regresión lineal + penalización L2 en pesos
+   - Reduce sobreajuste comparado a LinearRegression
+   - Interpre pero regularizado
+
+3. RandomForest (sklearn)
+   Parámetros:
+   - n_estimators=300 (árboles)
+   - min_samples_leaf=2 (mínimo muestras por hoja)
+   - random_state=42 (reproducibilidad)
+   - n_jobs=-1 (paralelización)
+   
+   Comportamiento:
+   - Ensemble de árboles de decisión
+   - Captura interacciones entre features
+   - Robosto a outliers
+   - Riesgo de overfitting sin regularización
+   - min_samples_leaf=2 permite árboles profundos (intencional, hay datos)
+
+4. GradientBoosting (sklearn)
+   Parámetros:
+   - n_estimators=300
+   - max_depth=4 (profundidad máxima de árboles)
+   - learning_rate=0.05 (tasa de aprendizaje lenta)
+   - subsample=0.8 (usa 80% de datos en cada iteración)
+   - random_state=42
+   
+   Comportamiento:
+   - Ensemble secuencial: cada árbol corrige errores del anterior
+   - learning_rate lenta → convergencia más lenta pero más estable
+   - max_depth=4 → árboles medianos, regularización
+   - subsample=0.8 → regularización adicional
+   - Típicamente mejor que RandomForest en tabular data
+
+5. XGBoost (xgboost)
+   Parámetros:
+   - n_estimators=300
+   - max_depth=4
+   - learning_rate=0.05
+   - subsample=0.8
+   - random_state=42
+   
+   Comportamiento:
+   - Gradient Boosting optimizado para velocidad y precisión
+   - Manejo automático de valores faltantes
+   - Mejor rendimiento que GradientBoosting estándar
+   - Parámetros idénticos a GradientBoosting para comparabilidad
+   - Típicamente elegido como mejor modelo
+
+
+VALIDACIÓN CRUZADA TEMPORAL (TimeSeriesSplit):
+
+¿Por qué TimeSeriesSplit?
+  - Los datos tienen orden temporal (2024-I → 2024-II → ... → 2026-III)
+  - Usar RandomKFold introduce data leakage (futuro predice pasado)
+  - TimeSeriesSplit garantiza: datos de entrenamiento son siempre anteriores a validación
+
+Configuración:
+  n_splits = 5
+  
+  Split 1: Train=[2024-I/I1,I2], Test=[2024-II/I1]
+  Split 2: Train=[2024-I/I1-I2, 2024-II/I1], Test=[2024-II/I2]
+  Split 3: Train=[hasta 2024-II/I2], Test=[2024-III/I1]
+  ...
+  Split 5: Train=[hasta 2025-V/I2], Test=[2026-I/I1]
+
+Métricas calculadas:
+  - MAE (Mean Absolute Error): Error promedio
+  - MAPE (Mean Absolute Percentage Error): % error promedio
+  - RMSE (Root Mean Squared Error): Error cuadrado
+  - R² (Coeficiente de determinación): Varianza explicada (0-1)
+
+Mejor modelo seleccionado:
+  - Criterio: menor MAPE promedio en los 5 folds
+  - Ejemplo: si XGBoost tiene MAPE promedio=12.3% (mejor que Ridge=15.8%)
+  → mejor_modelo = "XGBoost"
+
+
+EXPANDING WINDOW (Backtesting):
+
+Loop temporal que simula predicción progresiva:
+
+for paso in (0, 1, 2, ..., 26):
+    datos_entrenamiento = datos[0:paso]
+    datos_validacion = datos[paso]
+    
+    # Para cada modelo activo
+    for modelo in modelos_activos:
+        modelo.fit(X_train, y_train)
+        pred = modelo.predict(X_test)
+    
+    # Seleccionar modelo con menor MAPE en este paso
+    mejor_paso = min(modelos, key=lambda m: mape(m))
+    
+    # Guardar resultado
+    df_results += {
+        "Convocatoria": conv_paso,
+        "Inicio": init_paso,
+        "Alumnos_reales": y_test,
+        "Alumnos_predichos": pred_mejor,
+        "MAE": mae(y_test, pred_mejor),
+        "MAPE": mape(y_test, pred_mejor),
+        "Modelo_usado": nombre_mejor_paso,
+    }
+
+Uso:
+  - Evaluar estabilidad temporal del modelo
+  - Detectar cambios en distribución (concept drift)
+  - Validar sin overfitting
+
+
+═════════════════════════════════════════════════════════════════════════════════
+IX. PROCESAMIENTO Y LIMPIEZA DE DATOS
+═════════════════════════════════════════════════════════════════════════════════
+
+PIPELINE DE LIMPIEZA (3 pasos especializados):
+
+ENTRADA: DataFrame crudos
+  - +300 nombres únicos de "Programa" con variantes
+  - Ejemplo variantes de un mismo programa:
+    * "PROGRAMA BUSINESS EXECUTIVE"
+    * "Programa Business Executive"
+    * "programa business executive"
+    * "PROGRAMA® BUSINESS EXECUTIVE"
+    * "PROGRAMA BUSSINESS EXECUTIVE" (typo)
+
+PASO 1: LIMPIEZA MECÁNICA
+Funciones: normalizar_nombre(), unificar_capitalización()
+
+Normalizar_nombre(s):
+  Input:  "PROGRAMA® DE EXECUTIVE BUSINESS!"
+  
+  1. Convertir a minúsculas
+      → "programa® de executive business!"
+  2. Normalizar acentos (NFD + ASCII)
+      → "programa de executive business!"
+  3. Eliminar caracteres especiales ([^a-z0-9 ])
+      → "programa de executive business"
+  4. Trim y espacios múltiples
+      → "programa de executive business"
+  
+  Output: "programa de executive business"
+
+Unificar_capitalización(s):
+  Input:  "programa de executive business"
+  
+  1. Title case (primera letra mayúscula cada palabra)
+      → "Programa De Executive Business"
+  2. Preservar acrónimos (MBA → MBA, no Mba)
+      → "Programa De Executive Business"
+  
+  Output: "Programa De Executive Business"
+
+
+PASO 2: GENERACIÓN DE CLAVE
+Función: programa_limpio()
+
+Elimina stopwords (palabras no significativas):
+  STOPWORDS = {"de", "en", "el", "la", "con", "para", "y", "los", "las", 
+               "del", "a", "e", "un", "una", "por", "al", "o", "su", "se", "es"}
+
+Input:  "Programa De Executive Business"
+  
+  1. Split en palabras: ["programa", "de", "executive", "business"]
+  2. Filter stopwords: ["programa", "executive", "business"]
+  3. Join: "programa executive business"
+  
+Output: "programa executive business"
+
+Nota: Este valor se usa como KEY para TF-IDF
+
+
+PASO 3: AGRUPACIÓN TF-IDF
+Función: agrupar_por_tfidf(nombres: list, umbral=0.92) → dict
+
+TF-IDF = Term Frequency - Inverse Document Frequency
+  - Vectoriza cada nombre como vector de features
+  - Similitud coseno entre vectores = qué tan similar son dos nombres
+  - Si similitud > umbral → agrupar juntos
+
+Proceso:
+  1. Vectorizar todos los nombres únicos
+     Ej: "programa executive business" → vector [0.5, 0.8, 0.2, ...]
+         "programa business executive" → vector [0.5, 0.2, 0.8, ...]
+  
+  2. Calcular matriz de similitud coseno (N×N)
+     Ej: similitud("prog exec business", "prog business exec") = 0.98
+     
+  3. Construir grafo de similitud
+     Si similitud[i,j] > umbral → crear arista (i ↔ j)
+  
+  4. Union-Find para transitividad
+     Si A~B y B~C → A~C (aunque A-C no tengan similitud directa)
+  
+  5. Asignar un NAME_CANÓNICO a cada componente conexo
+     = el nombre MÁS FRECUENTE en ese grupo
+
+Ejemplo con umbral=0.92:
+  Grupo 1: "programa business executive" (200 ocurrencias) ← canonical
+           "programa executive business" (50 ocurrencias)
+           "prog business executive" (10 ocurrencias)
+  Grupo 2: "diploma executive" (300 ocurrencias) ← canonical
+           "diploma executivo" (20 ocurrencias)
+
+Output dict:
+  {
+    "programa business executive": "programa business executive",
+    "programa executive business": "programa business executive",
+    "prog business executive": "programa business executive",
+    "diploma executive": "diploma executive",
+    "diploma ejecutivo": "diploma executive",
+  }
+
+Impacto:
+  INPUT:  300 nombres únicos → Programa Limpio
+  OUTPUT: 80 prog_std únicos (grupos canónicos)
+  REDUCCIÓN: 73%
+
+Parámetro crítico: umbral_coseno
+  - umbral alto (0.99): agrupa solo idénticos, menos ruido pero menos unificación
+  - umbral bajo (0.80): agrupa agresivamente, más unificación pero riesgo error
+  - umbral default (0.92): balance recomendado
+
+
+CONSOLIDACIÓN:
+
+Función: consolidar(df: DataFrame, group_nat: bool) → DataFrame
+
+Agrupa alumnos individuales → (programa × convocatoria × inicio)
+
+Entrada: 60,000 registros de alumnos individuales
+Salida: 10,000 filas (300 programas × 40 ciclos × 2 inicios)
+
+Agrupación:
+  - Por: [prog_std, Programa_canon, Convocatoria, conv_num, inicio_num]
+  - (+ Naturaleza si group_nat=True)
+  
+  Agregaciones:
+  - Matriculados = COUNT(DNI) → cuántos alumnos se matricularon
+  - Precio_medio = MEDIAN(precio) → qué precio pagaban
+
+Filtros:
+  - Solo CONVS_VALIDAS: 2024-I hasta 2026-II (convocatorias con data completa)
+  
+Adiciones:
+  - tipo_inicio = 1 (impar) o 2 (par)
+  - conv_inicio_label = "2024-I · I1" para legibilidad
+
+
+═════════════════════════════════════════════════════════════════════════════════
+X. PARÁMETROS CONFIGURABLES (app/config.py)
+═════════════════════════════════════════════════════════════════════════════════
+
+Los siguientes parámetros están centralizados en config.py y pueden modificarse
+sin tocar código del core:
+
+1. TFIDF_UMBRAL (default: 0.92)
+   - Similitud coseno mínima para agrupar nombres variantes
+   - Rango: 0.80-0.99
+   - Mayor → agrupa menos (conservador)
+   - Menor → agrupa más (agresivo)
+
+2. MIN_LANZAMIENTOS (default: 3)
+   - Mínimo histórico de lanzamientos para usar ML
+   - Programas con < 3 lanzamientos usan heurística simple
+   - Rango: 1-10
+
+3. UMBRAL_DESCONTINUADO (default: 4)
+   - Número de convocatorias consecutivas sin aparecer
+   - Si supera → programa clasificado como "descontinuado"
+   - Rango: 2-10
+
+4. ALERTA_MAPE (default: 30.0)
+   - Porcentaje de MAPE a partir del cual mostrar advertencia
+   - Si MAPE > 30% → color rojo en Excel
+
+5. NOMBRES_MODELOS (default: lista de 5)
+   - Qué modelos entrenar
+   - Puede eliminarse modelos de la lista
+
+6. FEATS (lista de 15 features)
+   - Features usadas en ML
+   - Se puede añadir/quitar features aquí
+
+7. STOPWORDS (set de palabras)
+   - Palabras a excluir en limpieza de nombres
+   - Modificable para diferentes idiomas/dominios
+
+8. ORDEN_CONV (dict)
+   - Mapeo de convocatoria (str) → número secuencial (int)
+   - Determina orden temporal
+   - Agregar nuevas convocatorias aquí
+
+9. MAPEO_PEE_ESP, MAPEO_SUFIJO (dicts)
+   - Conversión PEE Empresarial → número de inicio
+   - Modificar si cambia nomenclatura de PEE
+
+10. RUTAS BASE
+    ROOT_DIR, DATA_DIR, INPUT_DIR, OUTPUT_DIR, LOGS_DIR
+    - Se calculan automáticamente del archivo config.py
+    - Modificable si estructura directorios cambia
+
+
+═════════════════════════════════════════════════════════════════════════════════
+XI. PRUEBAS UNITARIAS (tests/)
+═════════════════════════════════════════════════════════════════════════════════
+
+El proyecto incluye 7 módulos de pruebas unitarias:
+
+1. test_cleaner_mechanical.py
+   Pruebas para:
+   - normalizar_nombre() → caracteres especiales eliminados
+   - unificar_capitalización() → title case correcto
+   - Acentos normalizados
+
+2. test_cleaner_key.py
+   Pruebas para:
+   - programa_limpio() → stopwords eliminados correctamente
+   - Palabras significativas conservadas
+
+3. test_cleaner_tfidf.py
+   Pruebas para:
+   - agrupar_por_tfidf() → similares agrupados, diferentes separados
+   - Transitividad (si A~B y B~C entonces A~C)
+   - Canonical name es el más frecuente
+
+4. test_features.py
+   Pruebas para:
+   - build_features() → 15 features generadas correctamente
+   - Sin data leakage (features solo usan histórico)
+   - NaN/0 en features válidas
+
+5. test_presence.py
+   Pruebas para:
+   - construir_grid_presencia() → estados clasificados correctamente
+   - Transiciones válidas (aun_no_existe → dictado/no_dictado → descontinuado)
+
+6. test_stratifier.py
+   Pruebas para:
+   - estratificar_predicciones() → estrato asignado correctamente
+   - 5 estratos coexisten
+
+7. test_validator.py
+   Pruebas para:
+   - validate_dataframe() → validaciones correctas
+   - Nivel de severidad (ERROR > WARNING > OK)
+
+Ejecución:
+  python -m pytest tests/
+
+
+═════════════════════════════════════════════════════════════════════════════════
+XII. DEPENDENCIAS Y TECNOLOGÍAS
+═════════════════════════════════════════════════════════════════════════════════
+
+DEPENDENCIAS EXTERNAS (requirements.txt):
+
+Data & ML:
+  - pandas (>=2.0.0)        Data manipulation
+  - numpy (>=1.24.0)        Numerical computing
+  - scikit-learn (>=1.3.0)  ML algorithms
+  - xgboost (>=2.0.0)       Gradient boosting
+  - joblib (>=1.3.0)        Model serialization
+
+Limpieza de texto:
+  - thefuzz (>=0.19.0)      Fuzzy string matching
+  - python-Levenshtein (>=0.21.0) String distance
+
+Excel:
+  - openpyxl (>=3.1.0)      Write Excel con formato
+  - pandas (above)          Read Excel
+
+Interfaz gráfica:
+  - ttkbootstrap (>=1.10.0) Modern tkinter themes
+  - Pillow (>=10.0.0)       Image processing (icons, logos)
+
+Visualizaciones:
+  - matplotlib (>=3.7.0)    Plotting
+
+Build ejecutable:
+  - pyinstaller (>=6.0.0)   Compilar .exe
+
+PYTHON VERSION:
+  - 3.10 o superior
+
+
+═════════════════════════════════════════════════════════════════════════════════
+XIII. PUNTO DE ENTRADA Y FLUJO DE INICIALIZACIÓN (main.py)
+═════════════════════════════════════════════════════════════════════════════════
+
+1. Importación segura de rutas (sys.path)
+   - Agrega ROOT_DIR al sys.path
+   - Permite importaciones absolutas en todo el proyecto
+
+2. Configuración de logging
+   - Nivel: INFO
+   - Formato: timestamp | nivel | módulo | mensaje
+   - Handlers:
+     * FileHandler → logs/app.log
+     * StreamHandler → stdout (consola)
+
+3. Función main()
+   try:
+       from app.controller import AppController
+       controller = AppController()
+       controller.run()  # Lanza ventana principal
+   except Exception as e:
+       log.exception(f"Error crítico: {e}")
+       sys.exit(1)
+
+4. Ejecución
+   if __name__ == '__main__':
+       main()
+
+
+═════════════════════════════════════════════════════════════════════════════════
+XIV. CONVENCIONES Y PATRONES DE CÓDIGO
+═════════════════════════════════════════════════════════════════════════════════
+
+NOMENCLATURA:
+
+Variables:
+  - snake_case: df_cu, btn_load, txt_output
+  - Descriptivas: no abreviar excesivamente
+
+Funciones/Métodos:
+  - snake_case: load_files(), build_features(), on_progress()
+  - Prefijo "on_" para event handlers: on_load_click(), on_navigate()
+  - Prefijo "_" para privadas: _base_load(), _train_background()
+
+Clases:
+  - PascalCase: AppController, ScreenWelcome, ValidationAlert
+  - Screen* para UI classes: ScreenLoad, ScreenValidate, ...
+
+Constantes:
+  - UPPER_CASE: APP_NAME, REQUIRED_COLUMNS, FEATS
+
+Archivos:
+  - snake_case: cleaner.py, features.py
+  - module_type.py: screen_load.py, test_features.py
+
+
+ESTRUCTURA DE DATAFRAMES:
+
+Convención de columnas:
+  - Original: "Programa", "Convocatoria", "DNI", "Precio lista", ...
+  - Computadas: "prog_std", "Programa_canon", "Matriculados", ...
+  - Features: "conv_num", "inicio_num", "n_lanzamientos", "lag1", ...
+  - Predicciones: "Alumnos_predichos", "Intervalo_confianza", "Estrato", ...
+
+Inmutabilidad:
+  - nunca modificar df original: df = df.copy()
+  - retornar nuevo df: return df
+
+Tipos de datos:
+  - str: nombres, etiquetas
+  - int: conteos, números secuenciales
+  - float: precios, features numéricas, métricas
+  - datetime: si tiempo disponible (actualmente strings)
+
+
+PATRONES DE ERROR HANDLING:
+
+Try-except:
+  try:
+      df = pd.read_excel(path)
+  except FileNotFoundError:
+      log.error(f"Archivo no existe: {path}")
+      raise
+  except Exception as e:
+      log.exception(f"Error inesperado: {e}")
+      raise
+
+Validación:
+  if not path.is_file():
+      raise FileNotFoundError(f"El path '{path}' no es un archivo válido")
+  if df.empty:
+      log.warning("DataFrame vacío después de filtro")
+
+
+PATRONES DE UI:
+
+Event-driven:
+  self.event_generate("<<NavigateTo>>", data=2)
+
+Callbacks de progreso:
+  on_progress(tipo="CU", paso=5, total=10, mensaje="...", ensemble="XGBoost")
+
+Acceso a state:
+  self.state = controller.state  # En __init__ de Screen
+  pred = self.state.results.pred_cu_26ii_i2  # Leer
+  self.state.config.tfidf_umbral = 0.95  # Escribir
+
+
+PATRONES DE THREADING:
+
+Background tasks:
+  def _train_background(self):
+      try:
+          run_pipeline(self.state, self.on_progress)
+      except Exception as e:
+          log.exception(f"Error en entrenamiento: {e}")
+      finally:
+          self.on_done()
+  
+  threading.Thread(target=self._train_background, daemon=True).start()
+
+
+DOCUMENTACIÓN:
+
+Docstrings:
+  """
+  Descripción breve de la función.
+  
+  Args:
+      param1 (tipo): descripción
+      param2 (tipo): descripción
+  
+  Returns:
+      tipo: descripción
+  
+  Ejemplo:
+      >>> resultado = funcion(x=1)
+      >>> print(resultado)
+  """
+
+Comentarios:
+  # Comentarios breves en línea (no más de 80 caracteres)
+  
+  # ── Sección importante ────────────────────────────
+  # Comentarios multi-línea con encabezados visuales
+
+
+═════════════════════════════════════════════════════════════════════════════════
+XV. LIMITACIONES CONOCIDAS Y CONSIDERACIONES FUTURAS
+═════════════════════════════════════════════════════════════════════════════════
+
+LIMITACIONES ACTUALES:
+
+1. Data leakage temporal
+   - CurrentlyTimeSeriesSplit mitiga bien
+   - Pero expanding window no usa full history (optimizable)
+
+2. Valores faltantes
+   - Features con NaN se llenan con 0 o dropna()
+   - Podría usar imputation avanzada
+
+3. Desbalance de clases
+   - Algunos programas tienen muy pocos matriculados
+   - No hay resampling (SMOTE, etc.)
+
+4. Outliers
+   - No se detectan/tratan outliers
+   - Un programa con +1000 matriculados puede sesgar predicciones
+
+5. Estacionalidad
+   - No hay decomposición temporal
+   - Ciclos pueden tener patrones estacionales no capturados
+
+6. Multicolinealidad
+   - 15 features pueden ser colineales
+   - No hay selección de features automática
+
+7. Interpretabilidad
+   - No hay feature importance o SHAP values
+   - Modelos (RandomForest, XGBoost) son "caja negra"
+
+CONSIDERACIONES FUTURAS:
+
+1. Deep Learning
+   - LSTM/GRU para capturar dependencias temporales
+   - RNN para series temporales
+
+2. Ensambles ponderados
+   - Combinar predicciones de múltiples modelos con weights
+
+3. AutoML
+   - Hyperparameter tuning automático (GridSearchCV, Optuna)
+   - Selección de features automática
+
+4. Online learning
+   - Entrenar incrementalmente sin recargar datos históricos
+
+5. Explicabilidad
+   - SHAP values para interpretar predicciones
+   - Feature importance ranking
+
+6. API REST
+   - Exposer predicciones vía API (FastAPI)
+   - Integración con sistemas externos
+
+7. Internacionalización
+   - Soporte para otros idiomas en UI
+   - Stopwords multilingües
+
+8. Persistencia mejorada
+   - Base de datos (SQLite/PostgreSQL)
+   - Versioning de modelos
+
+
+═════════════════════════════════════════════════════════════════════════════════
+XVI. RESUMEN Y PUNTOS CLAVE
+═════════════════════════════════════════════════════════════════════════════════
+
+ARQUITECTURA:
+✓ Separación clara: Core (lógica) ↔ Controller (orquestación) ↔ UI
+✓ Estado centralizado en AppState (única fuente de verdad)
+✓ Módulos especializados con responsabilidades claras
+✓ Threading para operaciones largas sin bloquear UI
+
+FLUJO DE DATOS:
+✓ Excel entrada → Loader → Validator → Cleaner → Consolidador → Features
+✓ Features → Models → Predictor (CV + Expanding Window + Predicciones)
+✓ Resultados → Exporter → Excel salida
+
+LIMPIEZA DE DATOS:
+✓ 3 pasos especializados: Mecánica → Clave → TF-IDF
+✓ Reduces 300 nombres → 80 grupos en 73%
+✓ TF-IDF con umbral ajustable (default 0.92)
+
+MACHINE LEARNING:
+✓ 5 modelos: LinearRegression, Ridge, RandomForest, GradientBoosting, XGBoost
+✓ Validación cruzada temporal con TimeSeriesSplit (5 folds)
+✓ Expanding window para evaluar estabilidad temporal
+✓ Predicciones futuras estratificadas por confiabilidad
+
+USUARIO FINAL (9 pantallas):
+✓ Flujo wizard intuitivo
+✓ Validación en cada paso
+✓ Visualización de progreso en tiempo real
+✓ Excel salida profesional con formato y gráficos
+
+PARÁMETROS CONFIGURABLES:
+✓ TF-IDF umbral, min_lanzamientos, umbral_descontinuado
+✓ Selección de modelos activos
+✓ Período de predicción
+✓ Separación por naturaleza (Empresarial/Sectorial)
+
+PRÓXIMAS MEJORAS RECOMENDADAS:
+1. Feature importance analysis (SHAP)
+2. Hyperparameter tuning automático
+3. Deep Learning (LSTM para series temporales)
+4. API REST para integración externa
+5. Base de datos para persistencia
+
+
+═════════════════════════════════════════════════════════════════════════════════
+FIN DEL INFORME
+═════════════════════════════════════════════════════════════════════════════════
+
+Documento generado: Abril 2026
+Versión: 1.0.0
+Aplicación: PEE Forecast Studio
+
+Para consultas técnicas o mejoras, revisar:
+- Código fuente comentado en archivos .py
+- Logs en data/logs/app.log
+- README.md para guía de usuario
+
+═════════════════════════════════════════════════════════════════════════════════

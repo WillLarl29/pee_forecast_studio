@@ -1,0 +1,489 @@
+2026-04-21 14:29:28,425 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 14:29:35,098 | INFO     | app.controller | AppController inicializado
+2026-04-21 14:29:35,153 | ERROR    | __main__ | Error crítico al iniciar la aplicación: No module named 'ttkbootstrap'
+Traceback (most recent call last):
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\main.py", line 34, in main
+    controller.run()
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\app\controller.py", line 36, in run
+    from ui.main_window import MainWindow
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\ui\main_window.py", line 11, in <module>
+    import ttkbootstrap as ttk
+ModuleNotFoundError: No module named 'ttkbootstrap'
+2026-04-21 14:31:16,756 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 14:31:17,564 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:03:43,211 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:03:44,704 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:05:17,057 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:05:17,058 | INFO     | app.controller | Cargando C5: .
+2026-04-21 15:05:17,059 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:05:20,056 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 15:05:20,058 | INFO     | core.loader | Leyendo C5: .
+2026-04-21 15:05:28,993 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:05:28,994 | INFO     | app.controller | Cargando C5: .
+2026-04-21 15:05:28,995 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:05:29,801 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 15:05:29,802 | INFO     | core.loader | Leyendo C5: .
+2026-04-21 15:10:11,535 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:10:12,332 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:10:46,776 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:10:46,777 | INFO     | app.controller | Cargando C5: .
+2026-04-21 15:10:46,777 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:10:47,869 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 15:10:47,869 | INFO     | core.loader | Leyendo C5: .
+2026-04-21 15:19:58,138 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:19:58,942 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:20:31,054 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:20:31,054 | INFO     | app.controller | Cargando C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:20:31,055 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:20:31,993 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 15:20:31,993 | INFO     | core.loader | Leyendo C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:20:32,163 | INFO     | core.loader | C5 cargado: 1,052 registros válidos
+2026-04-21 15:20:32,172 | INFO     | app.controller | Carga exitosa — CU: 6,432 filas | C5: 1,052 filas
+2026-04-21 15:20:32,309 | INFO     | core.validator | CU validado — 6 alertas
+2026-04-21 15:20:32,317 | INFO     | core.validator | C5 validado — 6 alertas
+2026-04-21 15:20:32,318 | INFO     | app.controller | Validación — CU: 6 alertas | C5: 6 alertas | Bloqueante: True
+2026-04-21 15:36:22,990 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:36:23,962 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:36:24,105 | ERROR    | __main__ | Error crítico al iniciar la aplicación: module 'tkinter.ttk' has no attribute 'Window'
+Traceback (most recent call last):
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\main.py", line 34, in main
+    controller.run()
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\app\controller.py", line 36, in run
+    from ui.main_window import MainWindow
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\ui\main_window.py", line 43, in <module>
+    class MainWindow(ttk.Window):
+                     ^^^^^^^^^^
+AttributeError: module 'tkinter.ttk' has no attribute 'Window'
+2026-04-21 15:37:30,216 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:37:31,067 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:37:31,313 | ERROR    | __main__ | Error crítico al iniciar la aplicación: module 'tkinter.ttk' has no attribute 'Window'
+Traceback (most recent call last):
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\main.py", line 34, in main
+    controller.run()
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\app\controller.py", line 36, in run
+    from ui.main_window import MainWindow
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\ui\main_window.py", line 43, in <module>
+    class MainWindow(ttk.Window):
+                     ^^^^^^^^^^
+AttributeError: module 'tkinter.ttk' has no attribute 'Window'
+2026-04-21 15:40:03,154 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:40:04,550 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:40:28,279 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:40:28,280 | INFO     | app.controller | Cargando C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:40:28,280 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:40:29,404 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 15:40:29,404 | INFO     | core.loader | Leyendo C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:40:29,542 | INFO     | core.loader | C5 cargado: 1,052 registros válidos
+2026-04-21 15:40:29,548 | INFO     | app.controller | Carga exitosa — CU: 6,432 filas | C5: 1,052 filas
+2026-04-21 15:42:02,698 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:42:03,434 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:42:59,234 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:42:59,236 | INFO     | app.controller | Cargando C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:42:59,236 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:43:00,250 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 15:43:00,251 | INFO     | core.loader | Leyendo C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:43:00,385 | INFO     | core.loader | C5 cargado: 1,052 registros válidos
+2026-04-21 15:43:00,388 | INFO     | app.controller | Carga exitosa — CU: 6,432 filas | C5: 1,052 filas
+2026-04-21 15:46:51,221 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:46:51,971 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:47:10,380 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:47:11,156 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:47:34,720 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:47:34,720 | INFO     | app.controller | Cargando C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:47:34,721 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:47:35,694 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 15:47:35,694 | INFO     | core.loader | Leyendo C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:47:35,822 | INFO     | core.loader | C5 cargado: 1,052 registros válidos
+2026-04-21 15:47:35,824 | INFO     | app.controller | Carga exitosa — CU: 6,432 filas | C5: 1,052 filas
+2026-04-21 15:50:13,174 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:50:14,002 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:50:36,099 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:50:36,099 | INFO     | app.controller | Cargando C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:50:36,099 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:50:37,052 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 15:50:37,052 | INFO     | core.loader | Leyendo C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:50:37,184 | INFO     | core.loader | C5 cargado: 1,052 registros válidos
+2026-04-21 15:50:37,186 | INFO     | app.controller | Carga exitosa — CU: 6,432 filas | C5: 1,052 filas
+2026-04-21 15:50:46,333 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.92
+2026-04-21 15:50:46,335 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 15:50:46,536 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 15:50:46,649 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 15:50:46,650 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 15:50:46,680 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 15:50:46,696 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 15:50:46,732 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 15:50:46,747 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 15:50:49,173 | INFO     | core.presence | Grid de presencia: 50,760 celdas | dictado=826 | no_dictado=24,634 | descontinuado=9,380
+2026-04-21 15:50:49,385 | INFO     | core.presence | Grid de presencia: 3,840 celdas | dictado=304 | no_dictado=2,686 | descontinuado=420
+2026-04-21 15:50:49,387 | INFO     | app.controller | Limpieza completada
+2026-04-21 15:51:40,187 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.7735135135135135
+2026-04-21 15:51:40,191 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 15:51:40,385 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 419 grupos (3.0% reducción)
+2026-04-21 15:51:40,486 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 419 grupos canónicos
+2026-04-21 15:51:40,487 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 15:51:40,517 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 15:51:40,533 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 15:51:40,553 | INFO     | core.consolidator | Consolidado: 805 filas | 405 programas únicos | Convocatorias: 12
+2026-04-21 15:51:40,569 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 15:51:42,860 | INFO     | core.presence | Grid de presencia: 49,440 celdas | dictado=828 | no_dictado=24,402 | descontinuado=9,040
+2026-04-21 15:51:43,077 | INFO     | core.presence | Grid de presencia: 3,840 celdas | dictado=304 | no_dictado=2,686 | descontinuado=420
+2026-04-21 15:51:43,078 | INFO     | app.controller | Limpieza completada
+2026-04-21 15:57:44,799 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 15:57:45,723 | INFO     | app.controller | AppController inicializado
+2026-04-21 15:58:08,981 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:58:08,982 | INFO     | app.controller | Cargando C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:58:08,982 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 15:58:09,970 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 15:58:09,970 | INFO     | core.loader | Leyendo C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 15:58:10,096 | INFO     | core.loader | C5 cargado: 1,052 registros válidos
+2026-04-21 15:58:10,098 | INFO     | app.controller | Carga exitosa — CU: 6,432 filas | C5: 1,052 filas
+2026-04-21 15:58:13,931 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.92
+2026-04-21 15:58:13,932 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 15:58:14,108 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 15:58:14,208 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 15:58:14,209 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 15:58:14,235 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 15:58:14,250 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 15:58:14,271 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 15:58:14,284 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 15:58:16,610 | INFO     | core.presence | Grid de presencia: 50,760 celdas | dictado=826 | no_dictado=24,634 | descontinuado=9,380
+2026-04-21 15:58:16,806 | INFO     | core.presence | Grid de presencia: 3,840 celdas | dictado=304 | no_dictado=2,686 | descontinuado=420
+2026-04-21 15:58:16,807 | INFO     | app.controller | Limpieza completada
+2026-04-21 15:58:34,836 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.92
+2026-04-21 15:58:34,838 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 15:58:35,018 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 15:58:35,121 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 15:58:35,122 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 15:58:35,151 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 15:58:35,166 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 15:58:35,185 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 15:58:35,197 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 15:58:37,462 | INFO     | core.presence | Grid de presencia: 50,760 celdas | dictado=826 | no_dictado=24,634 | descontinuado=9,380
+2026-04-21 15:58:37,661 | INFO     | core.presence | Grid de presencia: 3,840 celdas | dictado=304 | no_dictado=2,686 | descontinuado=420
+2026-04-21 15:58:37,662 | INFO     | app.controller | Limpieza completada
+2026-04-21 16:01:58,498 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 16:01:59,147 | INFO     | app.controller | AppController inicializado
+2026-04-21 16:02:20,668 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 16:02:20,669 | INFO     | app.controller | Cargando C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 16:02:20,669 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 16:02:21,574 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 16:02:21,575 | INFO     | core.loader | Leyendo C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 16:02:21,699 | INFO     | core.loader | C5 cargado: 1,052 registros válidos
+2026-04-21 16:02:21,701 | INFO     | app.controller | Carga exitosa — CU: 6,432 filas | C5: 1,052 filas
+2026-04-21 16:02:25,264 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.92
+2026-04-21 16:02:25,266 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 16:02:25,439 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 16:02:25,533 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 16:02:25,533 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 16:02:25,559 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 16:02:25,572 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 16:02:25,592 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 16:02:25,605 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 16:02:27,967 | INFO     | core.presence | Grid de presencia: 50,760 celdas | dictado=826 | no_dictado=24,634 | descontinuado=9,380
+2026-04-21 16:02:28,160 | INFO     | core.presence | Grid de presencia: 3,840 celdas | dictado=304 | no_dictado=2,686 | descontinuado=420
+2026-04-21 16:02:28,161 | INFO     | app.controller | Limpieza completada
+2026-04-21 16:02:33,416 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.92
+2026-04-21 16:02:33,418 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 16:02:33,590 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 16:02:33,687 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 16:02:33,688 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 16:02:33,716 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 16:02:33,730 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 16:02:33,749 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 16:02:33,760 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 16:02:36,053 | INFO     | core.presence | Grid de presencia: 50,760 celdas | dictado=826 | no_dictado=24,634 | descontinuado=9,380
+2026-04-21 16:02:36,257 | INFO     | core.presence | Grid de presencia: 3,840 celdas | dictado=304 | no_dictado=2,686 | descontinuado=420
+2026-04-21 16:02:36,258 | INFO     | app.controller | Limpieza completada
+2026-04-21 16:02:41,106 | INFO     | core.predictor | Iniciando pipeline de predicción
+2026-04-21 16:02:41,110 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 16:02:41,289 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 16:02:41,401 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 16:02:41,402 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 16:02:41,430 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 16:02:41,445 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 16:02:41,463 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 16:02:41,476 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 16:02:43,772 | INFO     | core.presence | Grid de presencia: 50,760 celdas | dictado=826 | no_dictado=24,634 | descontinuado=9,380
+2026-04-21 16:02:43,972 | INFO     | core.presence | Grid de presencia: 3,840 celdas | dictado=304 | no_dictado=2,686 | descontinuado=420
+2026-04-21 16:02:45,108 | ERROR    | app.controller | Error en entrenamiento: "['n_ausencias_consec'] not in index"
+Traceback (most recent call last):
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\app\controller.py", line 154, in _run
+    run_pipeline(
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\core\predictor.py", line 80, in run_pipeline
+    df_ml_cu = build_features(cons_cu, ps_cu, group_nat=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\core\features.py", line 106, in build_features
+    ps = presence_stats[[
+         ^^^^^^^^^^^^^^^^
+  File "C:\Users\will8\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\pandas\core\frame.py", line 4384, in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\will8\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\pandas\core\indexes\base.py", line 6302, in _get_indexer_strict
+    self._raise_if_missing(keyarr, indexer, axis_name)
+  File "C:\Users\will8\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\pandas\core\indexes\base.py", line 6355, in _raise_if_missing
+    raise KeyError(f"{not_found} not in index")
+KeyError: "['n_ausencias_consec'] not in index"
+2026-04-21 16:05:10,120 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 16:05:10,768 | INFO     | app.controller | AppController inicializado
+2026-04-21 16:05:32,170 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 16:05:32,170 | INFO     | app.controller | Cargando C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 16:05:32,170 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 16:05:33,114 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 16:05:33,115 | INFO     | core.loader | Leyendo C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 16:05:33,240 | INFO     | core.loader | C5 cargado: 1,052 registros válidos
+2026-04-21 16:05:33,243 | INFO     | app.controller | Carga exitosa — CU: 6,432 filas | C5: 1,052 filas
+2026-04-21 16:05:37,138 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.92
+2026-04-21 16:05:37,140 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 16:05:37,315 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 16:05:37,411 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 16:05:37,412 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 16:05:37,439 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 16:05:37,454 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 16:05:37,474 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 16:05:37,486 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 16:05:39,998 | INFO     | core.presence | Grid de presencia: 54,990 celdas | dictado=826 | no_dictado=26,194 | descontinuado=12,050
+2026-04-21 16:05:40,214 | INFO     | core.presence | Grid de presencia: 4,160 celdas | dictado=304 | no_dictado=2,926 | descontinuado=500
+2026-04-21 16:05:40,215 | INFO     | app.controller | Limpieza completada
+2026-04-21 16:05:43,169 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.92
+2026-04-21 16:05:43,171 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 16:05:43,347 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 16:05:43,443 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 16:05:43,444 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 16:05:43,471 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 16:05:43,485 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 16:05:43,503 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 16:05:43,515 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 16:05:46,005 | INFO     | core.presence | Grid de presencia: 54,990 celdas | dictado=826 | no_dictado=26,194 | descontinuado=12,050
+2026-04-21 16:05:46,222 | INFO     | core.presence | Grid de presencia: 4,160 celdas | dictado=304 | no_dictado=2,926 | descontinuado=500
+2026-04-21 16:05:46,223 | INFO     | app.controller | Limpieza completada
+2026-04-21 16:05:47,690 | INFO     | core.predictor | Iniciando pipeline de predicción
+2026-04-21 16:05:47,692 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 16:05:47,870 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 16:05:47,972 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 16:05:47,974 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 16:05:48,001 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 16:05:48,016 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 16:05:48,035 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 16:05:48,047 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 16:05:50,582 | INFO     | core.presence | Grid de presencia: 54,990 celdas | dictado=826 | no_dictado=26,194 | descontinuado=12,050
+2026-04-21 16:05:50,794 | INFO     | core.presence | Grid de presencia: 4,160 celdas | dictado=304 | no_dictado=2,926 | descontinuado=500
+2026-04-21 16:05:51,949 | INFO     | core.features | Features construidas: (806, 23) | Programas: 417 | Con historial (≥1): 389
+2026-04-21 16:05:52,353 | INFO     | core.features | Features construidas: (304, 23) | Programas: 31 | Con historial (≥1): 270
+2026-04-21 16:05:52,402 | INFO     | core.models | CV LinearRegression: MAPE=103.63% | MAE=4.60 | R²=-0.000
+2026-04-21 16:05:52,434 | INFO     | core.models | CV Ridge: MAPE=103.35% | MAE=4.59 | R²=0.012
+2026-04-21 16:05:54,510 | INFO     | core.models | CV RandomForest: MAPE=122.88% | MAE=4.41 | R²=0.162
+2026-04-21 16:05:55,439 | INFO     | core.models | CV GradientBoosting: MAPE=124.87% | MAE=4.60 | R²=0.100
+2026-04-21 16:05:56,342 | INFO     | core.models | CV XGBoost: MAPE=130.71% | MAE=4.90 | R²=0.052
+2026-04-21 16:05:56,387 | INFO     | core.models | CV LinearRegression: MAPE=1246.53% | MAE=16.67 | R²=-1388.304
+2026-04-21 16:05:56,419 | INFO     | core.models | CV Ridge: MAPE=90.58% | MAE=1.98 | R²=-0.208
+2026-04-21 16:05:58,473 | INFO     | core.models | CV RandomForest: MAPE=78.32% | MAE=1.80 | R²=-0.153
+2026-04-21 16:05:59,595 | INFO     | core.models | CV GradientBoosting: MAPE=83.80% | MAE=1.99 | R²=-0.600
+2026-04-21 16:06:00,296 | INFO     | core.models | CV XGBoost: MAPE=82.13% | MAE=1.95 | R²=-0.586
+2026-04-21 16:06:00,306 | INFO     | core.predictor | Mejor modelo CU: Ridge | C5: RandomForest
+2026-04-21 16:06:00,310 | ERROR    | app.controller | Error en entrenamiento: ScreenTraining._on_progress_callback() got an unexpected keyword argument 'ensemble'
+Traceback (most recent call last):
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\app\controller.py", line 154, in _run
+    run_pipeline(
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\core\predictor.py", line 91, in run_pipeline
+    res_cu = _expanding_loop(
+             ^^^^^^^^^^^^^^^^
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\core\predictor.py", line 268, in _expanding_loop
+    on_progress(
+TypeError: ScreenTraining._on_progress_callback() got an unexpected keyword argument 'ensemble'
+2026-04-21 16:07:27,863 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 16:07:28,593 | INFO     | app.controller | AppController inicializado
+2026-04-21 16:07:36,116 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-21 16:07:36,751 | INFO     | app.controller | AppController inicializado
+2026-04-21 16:07:58,161 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 16:07:58,162 | INFO     | app.controller | Cargando C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 16:07:58,162 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-21 16:07:59,093 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-21 16:07:59,093 | INFO     | core.loader | Leyendo C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-21 16:07:59,216 | INFO     | core.loader | C5 cargado: 1,052 registros válidos
+2026-04-21 16:07:59,219 | INFO     | app.controller | Carga exitosa — CU: 6,432 filas | C5: 1,052 filas
+2026-04-21 16:08:02,841 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.92
+2026-04-21 16:08:02,843 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 16:08:03,025 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 16:08:03,117 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 16:08:03,118 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 16:08:03,146 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 16:08:03,160 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 16:08:03,179 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 16:08:03,191 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 16:08:05,730 | INFO     | core.presence | Grid de presencia: 54,990 celdas | dictado=826 | no_dictado=26,194 | descontinuado=12,050
+2026-04-21 16:08:05,949 | INFO     | core.presence | Grid de presencia: 4,160 celdas | dictado=304 | no_dictado=2,926 | descontinuado=500
+2026-04-21 16:08:05,950 | INFO     | app.controller | Limpieza completada
+2026-04-21 16:08:20,767 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.92
+2026-04-21 16:08:20,770 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 16:08:20,943 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 16:08:21,038 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 16:08:21,039 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 16:08:21,067 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 16:08:21,081 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 16:08:21,099 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 16:08:21,111 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 16:08:23,638 | INFO     | core.presence | Grid de presencia: 54,990 celdas | dictado=826 | no_dictado=26,194 | descontinuado=12,050
+2026-04-21 16:08:23,853 | INFO     | core.presence | Grid de presencia: 4,160 celdas | dictado=304 | no_dictado=2,926 | descontinuado=500
+2026-04-21 16:08:23,854 | INFO     | app.controller | Limpieza completada
+2026-04-21 16:08:26,058 | INFO     | core.predictor | Iniciando pipeline de predicción
+2026-04-21 16:08:26,060 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-21 16:08:26,241 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-21 16:08:26,346 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-21 16:08:26,347 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-21 16:08:26,375 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-21 16:08:26,390 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-21 16:08:26,409 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-21 16:08:26,421 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-21 16:08:28,993 | INFO     | core.presence | Grid de presencia: 54,990 celdas | dictado=826 | no_dictado=26,194 | descontinuado=12,050
+2026-04-21 16:08:29,214 | INFO     | core.presence | Grid de presencia: 4,160 celdas | dictado=304 | no_dictado=2,926 | descontinuado=500
+2026-04-21 16:08:30,403 | INFO     | core.features | Features construidas: (806, 23) | Programas: 417 | Con historial (≥1): 389
+2026-04-21 16:08:30,774 | INFO     | core.features | Features construidas: (304, 23) | Programas: 31 | Con historial (≥1): 270
+2026-04-21 16:08:30,804 | INFO     | core.models | CV LinearRegression: MAPE=103.63% | MAE=4.60 | R²=-0.000
+2026-04-21 16:08:30,831 | INFO     | core.models | CV Ridge: MAPE=103.35% | MAE=4.59 | R²=0.012
+2026-04-21 16:08:32,959 | INFO     | core.models | CV RandomForest: MAPE=122.88% | MAE=4.41 | R²=0.162
+2026-04-21 16:08:33,915 | INFO     | core.models | CV GradientBoosting: MAPE=124.87% | MAE=4.60 | R²=0.100
+2026-04-21 16:08:34,700 | INFO     | core.models | CV XGBoost: MAPE=130.71% | MAE=4.90 | R²=0.052
+2026-04-21 16:08:34,741 | INFO     | core.models | CV LinearRegression: MAPE=1246.53% | MAE=16.67 | R²=-1388.304
+2026-04-21 16:08:34,777 | INFO     | core.models | CV Ridge: MAPE=90.58% | MAE=1.98 | R²=-0.208
+2026-04-21 16:08:36,884 | INFO     | core.models | CV RandomForest: MAPE=78.32% | MAE=1.80 | R²=-0.153
+2026-04-21 16:08:38,019 | INFO     | core.models | CV GradientBoosting: MAPE=83.80% | MAE=1.99 | R²=-0.600
+2026-04-21 16:08:38,650 | INFO     | core.models | CV XGBoost: MAPE=82.13% | MAE=1.95 | R²=-0.586
+2026-04-21 16:08:38,653 | INFO     | core.predictor | Mejor modelo CU: Ridge | C5: RandomForest
+2026-04-21 16:09:15,043 | INFO     | core.models | Modelo final entrenado: Ridge | Filas: 119
+2026-04-21 16:09:15,510 | INFO     | core.models | Modelo final entrenado: RandomForest | Filas: 218
+2026-04-21 16:09:21,520 | INFO     | core.stratifier | Estratificación: {'Baja': 323, 'Alta': 94}
+2026-04-21 16:09:21,542 | INFO     | core.stratifier | Estratificación: {'Media': 211, 'Inactivo': 80, 'Baja': 40, 'Alta': 9}
+2026-04-21 16:09:21,567 | INFO     | core.stratifier | Estratificación: {'Baja': 323, 'Alta': 94}
+2026-04-21 16:09:21,591 | INFO     | core.stratifier | Estratificación: {'Baja': 323, 'Alta': 94}
+2026-04-21 16:09:21,614 | INFO     | core.stratifier | Estratificación: {'Media': 211, 'Inactivo': 80, 'Baja': 40, 'Alta': 9}
+2026-04-21 16:09:21,636 | INFO     | core.stratifier | Estratificación: {'Media': 211, 'Inactivo': 80, 'Baja': 40, 'Alta': 9}
+2026-04-21 16:09:21,658 | INFO     | core.predictor | Pipeline completado en 55.6s
+2026-04-21 16:09:21,661 | INFO     | app.controller | Entrenamiento completado
+2026-04-21 16:13:40,243 | INFO     | app.controller | Exportando Excel → c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\data\output\Reporte_PEE Forecast Studio_20260421_1613.xlsx
+2026-04-21 16:13:40,245 | INFO     | core.exporter | Escribiendo hoja: Métricas CU (Cursos)
+2026-04-21 16:13:40,370 | INFO     | core.exporter | Escribiendo hoja: Métricas C5 (Diplomas)
+2026-04-21 16:13:40,483 | INFO     | core.exporter | Escribiendo hoja: Predicciones CU 2026-II
+2026-04-21 16:13:41,081 | INFO     | core.exporter | Escribiendo hoja: Predicciones C5 2026-II
+2026-04-21 16:13:41,133 | INFO     | core.exporter | Escribiendo hoja: Resumen Ejecutivo
+2026-04-21 16:13:41,141 | INFO     | core.exporter | Escribiendo hoja: Sustento Histórico CU
+2026-04-21 16:13:41,266 | INFO     | core.exporter | Escribiendo hoja: Sustento Histórico C5
+2026-04-21 16:13:41,484 | INFO     | core.exporter | Escribiendo hoja: Pred CU 2026-III
+2026-04-21 16:13:42,586 | INFO     | core.exporter | Escribiendo hoja: Pred C5 2026-III
+2026-04-21 16:13:43,136 | INFO     | core.exporter | Excel guardado: c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\data\output\Reporte_PEE Forecast Studio_20260421_1613.xlsx (127,100 bytes)
+2026-04-21 16:13:43,137 | INFO     | app.controller | Export exitoso
+2026-04-22 17:30:05,053 | INFO     | __main__ | Iniciando PEE Forecast Studio v1.0.0
+2026-04-22 17:30:12,988 | INFO     | app.controller | AppController inicializado
+2026-04-22 17:32:02,563 | INFO     | app.controller | Cargando CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-22 17:32:02,563 | INFO     | app.controller | Cargando C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-22 17:32:02,564 | INFO     | core.loader | Leyendo CU: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_Cu_Ok.xlsx
+2026-04-22 17:32:05,398 | INFO     | core.loader | CU cargado: 6,432 registros válidos
+2026-04-22 17:32:05,399 | INFO     | core.loader | Leyendo C5: C:\Users\will8\Downloads\ME\Modelo Predictivo\salida\Final\db_final_C5_Ok.xlsx
+2026-04-22 17:32:05,561 | INFO     | core.loader | C5 cargado: 1,052 registros válidos
+2026-04-22 17:32:05,565 | INFO     | app.controller | Carga exitosa — CU: 6,432 filas | C5: 1,052 filas
+2026-04-22 17:32:17,859 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.92
+2026-04-22 17:32:17,863 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-22 17:32:18,093 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-22 17:32:18,230 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-22 17:32:18,231 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-22 17:32:18,264 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-22 17:32:18,279 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-22 17:32:18,307 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-22 17:32:18,321 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-22 17:32:21,215 | INFO     | core.presence | Grid de presencia: 54,990 celdas | dictado=826 | no_dictado=26,194 | descontinuado=12,050
+2026-04-22 17:32:21,465 | INFO     | core.presence | Grid de presencia: 4,160 celdas | dictado=304 | no_dictado=2,926 | descontinuado=500
+2026-04-22 17:32:21,466 | INFO     | app.controller | Limpieza completada
+2026-04-22 17:37:09,039 | INFO     | app.controller | Limpiando datos con umbral TF-IDF=0.9218468468468468
+2026-04-22 17:37:09,043 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-22 17:37:09,225 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-22 17:37:09,327 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-22 17:37:09,328 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-22 17:37:09,358 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-22 17:37:09,371 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-22 17:37:09,392 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-22 17:37:09,405 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-22 17:37:12,129 | INFO     | core.presence | Grid de presencia: 54,990 celdas | dictado=826 | no_dictado=26,194 | descontinuado=12,050
+2026-04-22 17:37:12,371 | INFO     | core.presence | Grid de presencia: 4,160 celdas | dictado=304 | no_dictado=2,926 | descontinuado=500
+2026-04-22 17:37:12,372 | INFO     | app.controller | Limpieza completada
+2026-04-22 17:37:23,004 | INFO     | core.predictor | Iniciando pipeline de predicción
+2026-04-22 17:37:23,007 | INFO     | core.cleaner | Iniciando limpieza — 604 programas únicos
+2026-04-22 17:37:23,193 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 432 nombres únicos → 432 grupos (0.0% reducción)
+2026-04-22 17:37:23,307 | INFO     | core.cleaner | Limpieza completada — 604 nombres originales → 432 grupos canónicos
+2026-04-22 17:37:23,307 | INFO     | core.cleaner | Iniciando limpieza — 58 programas únicos
+2026-04-22 17:37:23,338 | INFO     | core.cleaner_tfidf | TF-IDF agrupación: 47 nombres únicos → 47 grupos (0.0% reducción)
+2026-04-22 17:37:23,356 | INFO     | core.cleaner | Limpieza completada — 58 nombres originales → 47 grupos canónicos
+2026-04-22 17:37:23,377 | INFO     | core.consolidator | Consolidado: 806 filas | 417 programas únicos | Convocatorias: 12
+2026-04-22 17:37:23,390 | INFO     | core.consolidator | Consolidado: 293 filas | 31 programas únicos | Convocatorias: 12
+2026-04-22 17:37:26,105 | INFO     | core.presence | Grid de presencia: 54,990 celdas | dictado=826 | no_dictado=26,194 | descontinuado=12,050
+2026-04-22 17:37:26,329 | INFO     | core.presence | Grid de presencia: 4,160 celdas | dictado=304 | no_dictado=2,926 | descontinuado=500
+2026-04-22 17:37:27,585 | INFO     | core.features | Features construidas: (806, 23) | Programas: 417 | Con historial (≥1): 389
+2026-04-22 17:37:28,055 | INFO     | core.features | Features construidas: (304, 23) | Programas: 31 | Con historial (≥1): 270
+2026-04-22 17:37:28,113 | INFO     | core.models | CV LinearRegression: MAPE=103.63% | MAE=4.60 | R²=-0.000
+2026-04-22 17:37:28,148 | INFO     | core.models | CV Ridge: MAPE=103.35% | MAE=4.59 | R²=0.012
+2026-04-22 17:37:30,950 | INFO     | core.models | CV RandomForest: MAPE=122.88% | MAE=4.41 | R²=0.162
+2026-04-22 17:37:32,011 | INFO     | core.models | CV GradientBoosting: MAPE=124.87% | MAE=4.60 | R²=0.100
+2026-04-22 17:37:33,993 | INFO     | core.models | CV XGBoost: MAPE=130.71% | MAE=4.90 | R²=0.052
+2026-04-22 17:37:34,051 | INFO     | core.models | CV LinearRegression: MAPE=1246.53% | MAE=16.67 | R²=-1388.304
+2026-04-22 17:37:34,094 | INFO     | core.models | CV Ridge: MAPE=90.58% | MAE=1.98 | R²=-0.208
+2026-04-22 17:37:36,594 | INFO     | core.models | CV RandomForest: MAPE=78.32% | MAE=1.80 | R²=-0.153
+2026-04-22 17:37:37,881 | INFO     | core.models | CV GradientBoosting: MAPE=83.80% | MAE=1.99 | R²=-0.600
+2026-04-22 17:37:39,097 | INFO     | core.models | CV XGBoost: MAPE=82.13% | MAE=1.95 | R²=-0.586
+2026-04-22 17:37:39,110 | INFO     | core.predictor | Mejor modelo CU: Ridge | C5: RandomForest
+2026-04-22 17:38:25,266 | INFO     | core.models | Modelo final entrenado: Ridge | Filas: 119
+2026-04-22 17:38:25,811 | INFO     | core.models | Modelo final entrenado: RandomForest | Filas: 218
+2026-04-22 17:38:33,799 | INFO     | core.stratifier | Estratificación: {'Baja': 323, 'Alta': 94}
+2026-04-22 17:38:33,825 | INFO     | core.stratifier | Estratificación: {'Media': 211, 'Inactivo': 80, 'Baja': 40, 'Alta': 9}
+2026-04-22 17:38:33,851 | INFO     | core.stratifier | Estratificación: {'Baja': 323, 'Alta': 94}
+2026-04-22 17:38:33,874 | INFO     | core.stratifier | Estratificación: {'Baja': 323, 'Alta': 94}
+2026-04-22 17:38:33,899 | INFO     | core.stratifier | Estratificación: {'Media': 211, 'Inactivo': 80, 'Baja': 40, 'Alta': 9}
+2026-04-22 17:38:33,921 | INFO     | core.stratifier | Estratificación: {'Media': 211, 'Inactivo': 80, 'Baja': 40, 'Alta': 9}
+2026-04-22 17:38:33,941 | INFO     | core.predictor | Pipeline completado en 70.9s
+2026-04-22 17:38:33,945 | INFO     | app.controller | Entrenamiento completado
+2026-04-22 17:39:50,025 | INFO     | app.controller | Exportando Excel → C:\Users\will8\Downloads\Reporte_PEE Forecast Studio_20260422_1739.xlsx
+2026-04-22 17:39:50,027 | INFO     | core.exporter | Escribiendo hoja: Métricas CU (Cursos)
+2026-04-22 17:39:50,175 | INFO     | core.exporter | Escribiendo hoja: Métricas C5 (Diplomas)
+2026-04-22 17:39:50,294 | INFO     | core.exporter | Escribiendo hoja: Predicciones CU 2026-II
+2026-04-22 17:39:50,889 | INFO     | core.exporter | Escribiendo hoja: Predicciones C5 2026-II
+2026-04-22 17:39:50,940 | INFO     | core.exporter | Escribiendo hoja: Resumen Ejecutivo
+2026-04-22 17:39:50,946 | INFO     | core.exporter | Escribiendo hoja: Sustento Histórico CU
+2026-04-22 17:39:51,073 | INFO     | core.exporter | Escribiendo hoja: Sustento Histórico C5
+2026-04-22 17:39:51,296 | INFO     | core.exporter | Escribiendo hoja: Pred CU 2026-III
+2026-04-22 17:39:52,532 | INFO     | core.exporter | Escribiendo hoja: Pred C5 2026-III
+2026-04-22 17:39:53,114 | INFO     | core.exporter | Excel guardado: C:\Users\will8\Downloads\Reporte_PEE Forecast Studio_20260422_1739.xlsx (127,101 bytes)
+2026-04-22 17:39:53,115 | INFO     | app.controller | Export exitoso
+2026-04-22 17:41:08,661 | INFO     | app.controller | Exportando Excel → C:\Users\will8\Downloads\Reporte_PEE Forecast Studio_20260422_1739.xlsx
+2026-04-22 17:41:08,663 | INFO     | core.exporter | Escribiendo hoja: Métricas CU (Cursos)
+2026-04-22 17:41:08,794 | INFO     | core.exporter | Escribiendo hoja: Métricas C5 (Diplomas)
+2026-04-22 17:41:08,915 | INFO     | core.exporter | Escribiendo hoja: Predicciones CU 2026-II
+2026-04-22 17:41:09,555 | INFO     | core.exporter | Escribiendo hoja: Predicciones C5 2026-II
+2026-04-22 17:41:09,608 | INFO     | core.exporter | Escribiendo hoja: Resumen Ejecutivo
+2026-04-22 17:41:09,613 | INFO     | core.exporter | Escribiendo hoja: Sustento Histórico CU
+2026-04-22 17:41:09,748 | INFO     | core.exporter | Escribiendo hoja: Sustento Histórico C5
+2026-04-22 17:41:09,967 | INFO     | core.exporter | Escribiendo hoja: Pred CU 2026-III
+2026-04-22 17:41:11,105 | INFO     | core.exporter | Escribiendo hoja: Pred C5 2026-III
+2026-04-22 17:41:11,196 | ERROR    | app.controller | Error en export: [Errno 13] Permission denied: 'C:\\Users\\will8\\Downloads\\Reporte_PEE Forecast Studio_20260422_1739.xlsx'
+Traceback (most recent call last):
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\app\controller.py", line 180, in export
+    exportar_excel(
+  File "c:\Users\will8\Downloads\ME\Modelo Predictivo\pee_forecast_studio\core\exporter.py", line 394, in exportar_excel
+    wb.save(output_path)
+  File "C:\Users\will8\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\openpyxl\workbook\workbook.py", line 386, in save
+    save_workbook(self, filename)
+  File "C:\Users\will8\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\openpyxl\writer\excel.py", line 291, in save_workbook
+    archive = ZipFile(filename, 'w', ZIP_DEFLATED, allowZip64=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\zipfile\__init__.py", line 1336, in __init__
+    self.fp = io.open(file, filemode)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\will8\\Downloads\\Reporte_PEE Forecast Studio_20260422_1739.xlsx'
+2026-04-22 17:41:16,113 | INFO     | app.controller | Exportando Excel → C:\Users\will8\Downloads\Reporte_PEE Forecast Studio_20260422_17391.xlsx
+2026-04-22 17:41:16,116 | INFO     | core.exporter | Escribiendo hoja: Métricas CU (Cursos)
+2026-04-22 17:41:16,246 | INFO     | core.exporter | Escribiendo hoja: Métricas C5 (Diplomas)
+2026-04-22 17:41:16,440 | INFO     | core.exporter | Escribiendo hoja: Predicciones CU 2026-II
+2026-04-22 17:41:17,024 | INFO     | core.exporter | Escribiendo hoja: Predicciones C5 2026-II
+2026-04-22 17:41:17,075 | INFO     | core.exporter | Escribiendo hoja: Resumen Ejecutivo
+2026-04-22 17:41:17,080 | INFO     | core.exporter | Escribiendo hoja: Sustento Histórico CU
+2026-04-22 17:41:17,199 | INFO     | core.exporter | Escribiendo hoja: Sustento Histórico C5
+2026-04-22 17:41:17,429 | INFO     | core.exporter | Escribiendo hoja: Pred CU 2026-III
+2026-04-22 17:41:18,519 | INFO     | core.exporter | Escribiendo hoja: Pred C5 2026-III
+2026-04-22 17:41:19,004 | INFO     | core.exporter | Excel guardado: C:\Users\will8\Downloads\Reporte_PEE Forecast Studio_20260422_17391.xlsx (127,101 bytes)
+2026-04-22 17:41:19,005 | INFO     | app.controller | Export exitoso

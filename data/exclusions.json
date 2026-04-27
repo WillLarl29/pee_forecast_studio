@@ -1,0 +1,6 @@
+{
+  "_comment": "Convocatorias excluidas del entrenamiento por data incompleta.",
+  "exclusions": [
+    {"convocatoria": "2026-II", "inicio_num": 4, "razon": "Data incompleta"}
+  ]
+}

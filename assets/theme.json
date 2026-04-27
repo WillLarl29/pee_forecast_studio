@@ -1,0 +1,11 @@
+{
+  "name": "pee_forecast",
+  "colors": {
+    "dark":   "#1F3864",
+    "blue":   "#2E75B6",
+    "green":  "#C6EFCE",
+    "yellow": "#FFEB9C",
+    "red":    "#FFC7CE"
+  },
+  "fonts": { "default": "Arial", "size_h1": 16, "size_body": 10 }
+}
